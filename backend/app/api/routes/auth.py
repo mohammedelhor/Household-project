@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
@@ -14,11 +13,14 @@ from backend.app.core.security import (
 from backend.app.db.database import get_db
 from backend.app.db.models import User
 from backend.app.schemas.auth import (
+    CurrentUserResponse,
     TokenResponse,
     UserLogin,
     UserRegister,
     UserResponse,
 )
+from backend.app.schemas.households import HouseholdBrief
+from backend.app.services.households import get_my_household_brief
 
 router = APIRouter()
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -125,8 +127,14 @@ def login(
     return TokenResponse(access_token=token)
 
 
-@router.get("/me", response_model=UserResponse)
+@router.get("/me", response_model=CurrentUserResponse)
 def read_current_user(
     current_user: User = Depends(get_current_user),
-) -> User:
-    return current_user
+    db: Session = Depends(get_db),
+) -> CurrentUserResponse:
+    brief = get_my_household_brief(db, current_user.id)
+    return CurrentUserResponse(
+        id=current_user.id,
+        email=current_user.email,
+        household=None if brief is None else HouseholdBrief(id=brief[0], name=brief[1], role=brief[2]),
+    )

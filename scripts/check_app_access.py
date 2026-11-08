@@ -66,6 +66,15 @@ CHECKS: list[tuple[str, list[str], bool]] = [
     # --- no schema changes, no migration bookkeeping ----------------------
     ("cannot create tables", ["CREATE TABLE app_runtime_should_not_exist (id int)"], False),
     ("cannot drop item_events", ["DROP TABLE item_events"], False),
+        # --- the same wall around the household membership history -------------
+    ("has INSERT on household_membership_events",
+     ["DO $$ BEGIN IF NOT has_table_privilege(current_user, 'household_membership_events', 'INSERT') "
+      "THEN RAISE EXCEPTION 'no insert'; END IF; END $$"], True),
+    ("cannot UPDATE household_membership_events",
+     ["UPDATE household_membership_events SET event_type = event_type WHERE id = -1"], False),
+    ("cannot DELETE from household_membership_events",
+     ["DELETE FROM household_membership_events WHERE id = -1"], False),
+    ("cannot TRUNCATE household_membership_events", ["TRUNCATE household_membership_events"], False),
     ("cannot read alembic_version", ["SELECT version_num FROM alembic_version"], False),
     ("cannot create roles", ["CREATE ROLE app_runtime_should_not_exist"], False),
     # --- no hidden shortcuts ----------------------------------------------

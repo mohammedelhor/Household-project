@@ -84,6 +84,14 @@ class Household(Base):
         server_default=func.now(),
         nullable=False,
     )
+    # An archived household is finished: it keeps its history (lists, item
+    # events) but takes no new members or lists. It is never deleted, because
+    # the data layer learns from its history. Set when its LAST member leaves,
+    # so an archived household has no members (see services/households.py).
+    archived_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
 
 
     memberships: Mapped[list["HouseholdMember"]] = relationship(
@@ -111,6 +119,18 @@ class HouseholdMember(Base):
         CheckConstraint(
             "role IN ('owner', 'admin', 'member')",
             name="ck_household_member_role",
+        ),
+        # مالك واحد على الأكثر لكل أسرة، تفرضه قاعدة البيانات نفسها
+        # (فهرس فريد جزئي: ينظر فقط إلى الصفوف التي role='owner').
+        # الخدمة تضمن ذلك أصلاً؛ هذا يمنع أي خطأ مستقبلي أو كتابة مباشرة.
+        Index(
+            "uq_one_owner_per_household",
+            "household_id",
+            unique=True,
+            postgresql_where=text("role = 'owner'"),
+            # اختبارات الوحدة تعمل على SQLite وتحتاج شرطها الخاص؛
+            # بدونه يصبح معنى الفهرس "عضو واحد لكل أسرة".
+            sqlite_where=text("role = 'owner'"),
         ),
     )
 
@@ -146,6 +166,82 @@ class HouseholdMember(Base):
     )
 
     user: Mapped["User"] = relationship()
+class HouseholdMembershipEvent(Base):
+    """Append-only history of who joined, left or changed role in a household.
+
+    WHY A SEPARATE TABLE
+    `household_members` answers ONE question: "who belongs to this household
+    right now?". Every permission check reads it, so a row there MEANS access
+    and a missing row means none (it fails closed). Leaving deletes the row.
+    That keeps the permission checks simple, but it would erase the story.
+    This table keeps the story: rows are only ever INSERTED, never updated or
+    deleted (the API's database role has no UPDATE/DELETE right on it).
+
+    `user_id` is the member the event is about; `actor_user_id` is who did it
+    (they differ when an admin removes someone). Both become NULL, not deleted
+    events, if a user account is ever deleted. `role` is the member's role
+    AFTER the event (NULL when no member is involved, e.g. `archived`).
+    """
+
+    __tablename__ = "household_membership_events"
+
+    __table_args__ = (
+        CheckConstraint(
+            "event_type IN ('created', 'added', 'role_changed', 'removed', "
+            "'left', 'ownership_transferred', 'archived')",
+            name="ck_household_membership_event_type",
+        ),
+        CheckConstraint(
+            "role IS NULL OR role IN ('owner', 'admin', 'member')",
+            name="ck_household_membership_event_role",
+        ),
+        Index(
+            "ix_household_membership_events_household_id_occurred_at",
+            "household_id",
+            "occurred_at",
+        ),
+        Index(
+            "ix_household_membership_events_user_id_occurred_at",
+            "user_id",
+            "occurred_at",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(
+        primary_key=True,
+        autoincrement=True,
+    )
+
+    household_id: Mapped[int] = mapped_column(
+        ForeignKey("households.id"),
+        nullable=False,
+    )
+
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    actor_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    event_type: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False,
+    )
+
+    role: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+    )
+
+    occurred_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
 
 class Product(Base):
     __tablename__ = "products"
