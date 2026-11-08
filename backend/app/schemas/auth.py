@@ -2,6 +2,9 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
+from backend.app.schemas.households import HouseholdBrief
+
+
 class UserRegister(BaseModel):
     email: EmailStr
     password: str = Field(min_length=12, max_length=128)
@@ -27,6 +30,11 @@ class UserResponse(BaseModel):
     email: EmailStr
 
     model_config = ConfigDict(from_attributes=True)
+    
+
+class CurrentUserResponse(UserResponse):
+    """GET /auth/me: المستخدم + أسرته (null = ليس في أسرة)."""
+    household: HouseholdBrief | None = None
 
 
 class TokenResponse(BaseModel):

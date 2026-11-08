@@ -145,6 +145,7 @@ def test_me_without_token(client):
 
 
 def test_me_with_valid_token(client, fake_db):
+    fake_db.execute.return_value.first.return_value = None
     user = make_user()
     fake_db.get.return_value = user
 
@@ -158,6 +159,7 @@ def test_me_with_valid_token(client, fake_db):
     assert response.status_code == 200
     assert response.json()["id"] == user.id
     assert response.json()["email"] == user.email
+    assert response.json()["household"] is None
     assert "password_hash" not in response.json()
 
 

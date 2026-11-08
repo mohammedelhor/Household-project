@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
+from backend.app.api.routes.households import router as households_router
 from backend.app.core.config import settings
 from backend.app.core.db_safety import require_environment
 from backend.app.api.routes.shopping import router as shopping_router
@@ -66,7 +66,11 @@ app.include_router(
     prefix="/api/v1",
     tags=["Products"],
 )
-
+app.include_router(
+    households_router,
+    prefix="/api/v1",
+    tags=["Households"],
+)
 app.include_router(
     suggestions_router,
     prefix="/api/v1",
