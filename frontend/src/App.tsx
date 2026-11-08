@@ -3,10 +3,11 @@ import { Route, Routes } from 'react-router-dom'
 import AppShell from './components/AppShell'
 import RequireAuth from './features/auth/RequireAuth'
 import AddItemPage from './pages/AddItemPage'
-import ComingSoonPage from './pages/ComingSoonPage'
 import HomePage from './pages/HomePage'
+import HouseholdPage from './pages/HouseholdPage'
 import ListPage from './pages/ListPage'
 import LoginPage from './pages/LoginPage'
+import SuggestionsPage from './pages/SuggestionsPage'
 
 export default function App() {
   return (
@@ -18,8 +19,8 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/lists/:listId" element={<ListPage />} />
           <Route path="/lists/:listId/add" element={<AddItemPage />} />
-          <Route path="/suggestions" element={<ComingSoonPage title="Suggestions" />} />
-          <Route path="/household" element={<ComingSoonPage title="Household" />} />
+          <Route path="/suggestions" element={<SuggestionsPage />} />
+          <Route path="/household" element={<HouseholdPage />} />
         </Route>
       </Route>
     </Routes>

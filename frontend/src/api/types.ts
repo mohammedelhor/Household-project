@@ -88,3 +88,18 @@ export interface Product {
 /** الوحدات التي يقبلها الـ API (نفس قائمة الـ backend). */
 export const UNITS = ['kg', 'g', 'liter', 'ml', 'piece'] as const
 export type Unit = (typeof UNITS)[number]
+
+/** عضو في أسرة (GET /api/v1/households/me). */
+export interface HouseholdMember {
+  user_id: number
+  email: string
+  role: Role
+  joined_at: string
+}
+
+export interface Household {
+  id: number
+  name: string
+  my_role: Role // دور المستخدم نفسه: يحدد الأزرار التي تظهر
+  members: HouseholdMember[]
+}

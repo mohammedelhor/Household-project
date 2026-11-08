@@ -3,8 +3,8 @@
  * ("milk" و "Milk ")، لأن المكرر يشطر تاريخ مشتريات منتج واحد إلى نصفين
  * ويُضعف اقتراحاته. فنبحث، نختار، ولا نعرض "إنشاء جديد" إلا إن لم يوجد تطابق.
  */
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { UNITS, type Product } from '../api/types'
 import { useAddItem } from '../features/lists/api'
@@ -15,7 +15,9 @@ export default function AddItemPage() {
   const listId = Number(useParams().listId)
   const navigate = useNavigate()
 
-  const [text, setText] = useState('')
+  // /lists/3/add?q=Milk يفتح والبحث مكتوب فيه مسبقاً (لزر Add في الاقتراحات)
+  const [searchParams] = useSearchParams()
+  const [text, setText] = useState(searchParams.get('q') ?? '')
   const term = useDebounce(text, 300) // نسأل الخادم عندما يتوقف المستخدم
   const search = useProductSearch(term)
   const createProduct = useCreateProduct()

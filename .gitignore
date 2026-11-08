@@ -23,3 +23,6 @@ data/
 
 data_engineering/synthetic_ground_truth.json
 data_old*/
+
+# Local data lake and dev sample files (regenerable, never committed)
+data_lake/
