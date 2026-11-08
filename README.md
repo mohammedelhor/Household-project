@@ -502,3 +502,35 @@ Not implemented yet: a frontend, a scheduler for running the pipeline and publis
 - Manage secrets through environment variables.
 - Use migrations for schema evolution, and never edit a released one.
 - Maintain automated tests as the system grows.
+
+## Database roles
+
+Three database roles, each with the least it needs:
+
+| Role | Used by | Can |
+|------|---------|-----|
+| owner (`neondb_owner`) | migrations, tests, data generator (`OWNER_DATABASE_URL`) | everything |
+| `app_runtime` | the API (`DATABASE_URL`) | read/write app tables; **only SELECT and INSERT** on `item_events` and `household_membership_events` (append-only history) |
+| `analytics_reader` | the data pipeline | read-only |
+
+Set them up with `uv run python scripts/setup_roles.py <env> --apply` (run it
+again after every migration that adds a table) and prove the limits with
+`uv run python scripts/check_app_access.py`. Roles are created by SQL, not in
+the Neon console (console roles get extra powers).
+
+## Environment labels
+
+Each database carries a label (`dev`, `test`, `synthetic`, `production`) set by
+`scripts/mark_environment.py`. Scripts refuse to run on a database whose label
+differs from the one they expect, and the API refuses to start when
+`EXPECTED_DB_ENVIRONMENT` is set and does not match. `CORS_ORIGINS` lists the
+web origins allowed to call the API (empty = same-origin only).
+
+## Households
+
+A user is in at most one household with a role: `owner`, `admin` or `member`.
+Members edit shared list items; owner/admin manage the household list and
+members; only the owner changes roles or transfers ownership. A household is
+archived, never deleted, when its last member leaves, and every membership
+change is kept in `household_membership_events`. The front-end rules are in
+`docs/UI_CONTRACT.md`.
