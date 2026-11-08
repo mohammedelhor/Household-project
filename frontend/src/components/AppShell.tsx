@@ -1,0 +1,37 @@
+/** إطار الشاشات بعد الدخول: الصفحة في الأعلى وشريط التبويبات في الأسفل. */
+import { NavLink, Outlet } from 'react-router-dom'
+
+const linkBase = 'flex min-h-12 min-w-18 flex-col items-center justify-center gap-1 text-xs'
+
+function tabClass({ isActive }: { isActive: boolean }): string {
+  return `${linkBase} ${isActive ? 'font-semibold text-brand' : 'font-medium text-muted'}`
+}
+
+export default function AppShell() {
+  return (
+    <div className="mx-auto flex min-h-screen max-w-md flex-col">
+      <div className="flex-1 pb-24">
+        <Outlet />
+      </div>
+
+      {/* مثبّت في الأسفل وبعرض الصفحة نفسه */}
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 mx-auto flex h-19 max-w-md items-center justify-around border-t border-line bg-card px-3"
+      >
+        <NavLink to="/" end className={tabClass}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>
+          Lists
+        </NavLink>
+        <NavLink to="/suggestions" className={tabClass}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+          Suggestions
+        </NavLink>
+        <NavLink to="/household" className={tabClass}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2.2.7 3.5 2.6 3.5 5.6" /></svg>
+          Household
+        </NavLink>
+      </nav>
+    </div>
+  )
+}

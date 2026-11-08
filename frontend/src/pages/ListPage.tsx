@@ -1,0 +1,161 @@
+/** قائمة تسوق واحدة: ما يُشترى، ما اشتُري، وزر للإضافة. */
+import { Link, useParams } from 'react-router-dom'
+import { ApiError } from '../api/client'
+import type { ShoppingListItem } from '../api/types'
+import {
+  useDeleteItem,
+  useListItems,
+  useLists,
+  useSetItemStatus,
+} from '../features/lists/api'
+
+/** "2.000" -> "2" و "1.500" -> "1.5": الكمية كما يكتبها الناس. */
+function formatQuantity(q: string): string {
+  const n = Number(q)
+  return Number.isFinite(n) ? String(n) : q
+}
+
+function ItemRow({
+  item,
+  onToggle,
+  onDelete,
+}: {
+  item: ShoppingListItem
+  onToggle: () => void
+  onDelete: () => void
+}) {
+  const bought = item.status === 'purchased'
+  return (
+    <div className="flex items-center gap-1 border-b border-line py-1.5 pl-2 pr-1 last:border-b-0">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={bought ? `Mark ${item.product_name} as still needed` : `Mark ${item.product_name} as purchased`}
+        className="flex h-11 w-11 items-center justify-center"
+      >
+        {bought ? (
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand text-white">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          </span>
+        ) : (
+          <span className="block h-6 w-6 rounded-full border-2 border-[#8fa397]" />
+        )}
+      </button>
+      <div className="flex flex-1 flex-col">
+        <span className={`text-base font-medium ${bought ? 'text-muted line-through' : ''}`}>
+          {item.product_name}
+        </span>
+        <span className="text-[13px] text-muted">
+          {formatQuantity(item.quantity)} {item.unit}
+        </span>
+      </div>
+      <button
+        type="button"
+        onClick={onDelete}
+        aria-label={`Remove ${item.product_name}`}
+        className="flex h-11 w-11 items-center justify-center text-muted"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+  )
+}
+
+export default function ListPage() {
+  const listId = Number(useParams().listId)
+  const lists = useLists()
+  const items = useListItems(listId)
+  const setStatus = useSetItemStatus(listId)
+  const remove = useDeleteItem(listId)
+
+  const list = lists.data?.find((l) => l.id === listId)
+  // الـ API لا يرتّب العناصر: الأقدم أولاً ترتيب ثابت
+  const sorted = [...(items.data ?? [])].sort((a, b) => a.id - b.id)
+  const needed = sorted.filter((i) => i.status === 'needed')
+  const bought = sorted.filter((i) => i.status === 'purchased')
+
+  const actionError = setStatus.error ?? remove.error
+
+  return (
+    <main className="relative flex flex-col gap-5 px-5 pt-5">
+      <header className="flex items-center gap-1">
+        <Link to="/" aria-label="Back to lists" className="flex h-11 w-11 items-center justify-center">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+        </Link>
+        <div className="flex flex-col">
+          <h1 className="text-xl font-bold tracking-tight">{list?.name ?? 'Shopping list'}</h1>
+          {list && (
+            <span className="text-[13px] text-muted">
+              {list.scope_type === 'household' ? 'Household list' : 'Personal list'}
+            </span>
+          )}
+        </div>
+      </header>
+
+      {items.isPending && <p role="status" className="text-muted">Loading…</p>}
+      {items.isError && (
+        <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger">
+          {items.error instanceof ApiError && items.error.status === 404
+            ? 'This list was not found.'
+            : 'Could not load this list.'}
+        </p>
+      )}
+      {actionError && (
+        <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger">
+          {actionError instanceof ApiError ? actionError.message : 'Something went wrong.'}
+        </p>
+      )}
+
+      {items.isSuccess && sorted.length === 0 && (
+        <p className="text-muted">Nothing here yet. Add your first item.</p>
+      )}
+
+      {needed.length > 0 && (
+        <section aria-label="To buy" className="flex flex-col gap-2">
+          <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">
+            To buy · {needed.length}
+          </h2>
+          <div className="rounded-2xl border border-line bg-card">
+            {needed.map((item) => (
+              <ItemRow
+                key={item.id}
+                item={item}
+                onToggle={() => setStatus.mutate({ itemId: item.id, status: 'purchased' })}
+                onDelete={() => remove.mutate(item.id)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {bought.length > 0 && (
+        <section aria-label="Purchased" className="flex flex-col gap-2">
+          <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">
+            Purchased · {bought.length}
+          </h2>
+          <div className="rounded-2xl border border-line bg-card">
+            {bought.map((item) => (
+              <ItemRow
+                key={item.id}
+                item={item}
+                onToggle={() => setStatus.mutate({ itemId: item.id, status: 'needed' })}
+                onDelete={() => remove.mutate(item.id)}
+              />
+            ))}
+          </div>
+          <p className="text-xs leading-snug text-muted">
+            Marking an item purchased keeps it in your history, which is what makes suggestions possible.
+          </p>
+        </section>
+      )}
+
+      <Link
+        to={`/lists/${listId}/add`}
+        className="fixed bottom-24 right-5 flex h-14 items-center gap-2 rounded-full bg-brand px-5 text-base font-semibold text-white shadow-lg"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        Add item
+      </Link>
+    </main>
+  )
+}
