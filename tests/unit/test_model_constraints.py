@@ -14,7 +14,8 @@ itself, so a misplaced constraint fails here.
 import pytest
 
 from backend.app.core.units import SUPPORTED_UNITS
-from backend.app.db.models import Base, ItemEvent, Product, ShoppingListItem
+from backend.app.db.models import(
+    Base, Household, HouseholdMembershipEvent, ItemEvent, Product, ShoppingListItem)
 
 # table -> the unit constraint it must carry
 UNIT_CONSTRAINTS = [
@@ -46,3 +47,18 @@ def test_every_named_check_in_the_models_belongs_to_a_table():
     names = [c.name for table in Base.metadata.tables.values()
              for c in table.constraints if c.name]
     assert len(names) == len(set(names))
+def test_membership_event_checks_are_on_the_table_and_list_every_event_type():
+    """The event vocabulary lives in the DATABASE too: a typo in code cannot be stored."""
+    checks = _check_texts(HouseholdMembershipEvent)
+    for event_type in ("created", "added", "role_changed", "removed",
+                       "left", "ownership_transferred", "archived"):
+        assert f"'{event_type}'" in checks["ck_household_membership_event_type"]
+    for role in ("owner", "admin", "member"):
+        assert f"'{role}'" in checks["ck_household_membership_event_role"]
+
+
+def test_household_can_be_archived_but_has_no_delete_path():
+    # archived_at exists and is optional; membership history never cascades from a household.
+    assert Household.__table__.c.archived_at.nullable
+    foreign_keys = HouseholdMembershipEvent.__table__.c.household_id.foreign_keys
+    assert all(fk.ondelete is None for fk in foreign_keys)
