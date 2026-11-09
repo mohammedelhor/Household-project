@@ -13,7 +13,7 @@ No cookies are used.
 | Code | Meaning | What the screen does |
 |------|---------|----------------------|
 | 401 | Missing/expired token | Go to login |
-| 403 | Signed in but not allowed (e.g. a plain member managing members) | Say "you don't have permission"; ideally the button was never shown |
+| 403 | Signed in but not allowed (e.g. a plain member managing members), OR the password typed to confirm an account action was wrong | Say "you don't have permission" / "that password is not correct". NEVER sign the person out on 403: only 401 means the session ended |
 | 404 | Not found **or not yours** (the API never reveals which) | "Not found" screen |
 | 409 | Conflicts with current state (already in a household, owner must transfer first, duplicate) | Show the `detail` text |
 | 422 | Invalid input | Show field errors from `detail` |
@@ -135,3 +135,18 @@ days". Never "you will run out on …".
 - Reveal whether an e-mail is registered.
 - Store the token anywhere other than the chosen client storage policy (decide
   this when the web app is built; avoid putting it in URLs or logs).
+
+## Account actions
+
+`POST /auth/change-password` `{current_password, new_password}` (new: 12+ chars,
+different from the current one) and `POST /auth/delete-account` `{password}`
+both answer **204** on success.
+
+- Wrong password: **403** (not 401, so the front end keeps the session).
+- Change password, new one same as old: **422**.
+- Delete account while owning a household that still has other members:
+  **409**. Tell the person to transfer ownership first; nothing was changed.
+- After a successful delete the old token stops working at once (401): the
+  screen signs out and goes to login. The e-mail can be registered again.
+- Deleting anonymizes the account (the row stays, e-mail scrubbed) because the
+  purchase history is append-only. Never promise "all data erased".

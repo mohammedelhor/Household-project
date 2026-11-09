@@ -8,6 +8,7 @@ import HouseholdPage from './pages/HouseholdPage'
 import ListPage from './pages/ListPage'
 import LoginPage from './pages/LoginPage'
 import SuggestionsPage from './pages/SuggestionsPage'
+import SettingsPage from './pages/SettingsPage'
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="/lists/:listId/add" element={<AddItemPage />} />
           <Route path="/suggestions" element={<SuggestionsPage />} />
           <Route path="/household" element={<HouseholdPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Route>
     </Routes>
