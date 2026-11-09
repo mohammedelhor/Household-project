@@ -62,6 +62,14 @@ class User(Base):
         server_default=func.now(),
         nullable=False,
     )
+    # Set when the person deletes their account. The row is KEPT but its
+    # personal data (e-mail, password) is scrubbed: other tables point at the
+    # user id, and item_events is append-only, so the row cannot simply be
+    # removed. A deleted user can no longer sign in or use an old token.
+    deleted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
 
     
 
