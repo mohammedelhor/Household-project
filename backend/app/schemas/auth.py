@@ -36,6 +36,15 @@ class CurrentUserResponse(UserResponse):
     """GET /auth/me: المستخدم + أسرته (null = ليس في أسرة)."""
     household: HouseholdBrief | None = None
 
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=12, max_length=128)
+
+
+class AccountDelete(BaseModel):
+    # Re-typing the password proves it is really the owner, not someone
+    # holding an unlocked phone.
+    password: str = Field(min_length=1, max_length=128)
 
 class TokenResponse(BaseModel):
     access_token: str

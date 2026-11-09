@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -13,12 +13,16 @@ from backend.app.core.security import (
 from backend.app.db.database import get_db
 from backend.app.db.models import User
 from backend.app.schemas.auth import (
+    PasswordChange,
+    AccountDelete,
     CurrentUserResponse,
     TokenResponse,
     UserLogin,
     UserRegister,
     UserResponse,
 )
+from backend.app.services.accounts import WrongPasswordError, change_password, delete_account
+from backend.app.services.households import HouseholdConflictError
 from backend.app.schemas.households import HouseholdBrief
 from backend.app.services.households import get_my_household_brief
 
@@ -59,7 +63,8 @@ def get_current_user(
 
     user = db.get(User, user_id)
 
-    if user is None:
+    # A deleted account's old token stops working at once.
+    if user is None or user.deleted_at is not None:
         raise unauthorized
 
     return user
@@ -103,6 +108,8 @@ def login(
     user = db.scalar(
         select(User).where(User.email == str(data.email))
     )
+    if user is not None and user.deleted_at is not None:
+        user = None  # a deleted account is treated like one that never existed
 
     password_hash = (
         user.password_hash
@@ -138,3 +145,40 @@ def read_current_user(
         email=current_user.email,
         household=None if brief is None else HouseholdBrief(id=brief[0], name=brief[1], role=brief[2]),
     )
+@router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT)
+def change_my_password(
+    data: PasswordChange,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    # A wrong CURRENT password is 403, not 401: a 401 would make the front end
+    # think the session ended and sign the person out.
+    try:
+        change_password(db, current_user, data.current_password, data.new_password)
+        db.commit()
+    except WrongPasswordError as exc:
+        db.rollback()
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except ValueError as exc:
+        db.rollback()
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/delete-account", status_code=status.HTTP_204_NO_CONTENT)
+def delete_my_account(
+    data: AccountDelete,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    try:
+        delete_account(db, current_user, data.password)
+        db.commit()
+    except WrongPasswordError as exc:
+        db.rollback()
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except HouseholdConflictError as exc:
+        # e.g. the owner of a household that still has other members
+        db.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
