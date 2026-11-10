@@ -9,6 +9,7 @@ import ListPage from './pages/ListPage'
 import LoginPage from './pages/LoginPage'
 import SuggestionsPage from './pages/SuggestionsPage'
 import SettingsPage from './pages/SettingsPage'
+import ListsPage from './pages/ListsPage'
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
       <Route element={<RequireAuth />}>
         <Route element={<AppShell />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/lists" element={<ListsPage />} />
           <Route path="/lists/:listId" element={<ListPage />} />
           <Route path="/lists/:listId/add" element={<AddItemPage />} />
           <Route path="/suggestions" element={<SuggestionsPage />} />
