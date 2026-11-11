@@ -79,7 +79,7 @@ export default function ListPage() {
   return (
     <main className="relative flex flex-col gap-5 px-5 pt-5">
       <header className="flex items-center gap-1">
-        <Link to="/" aria-label="Back to lists" className="flex h-11 w-11 items-center justify-center">
+        <Link to="/lists" aria-label="Back to lists" className="flex h-11 w-11 items-center justify-center">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
         </Link>
         <div className="flex flex-col">
