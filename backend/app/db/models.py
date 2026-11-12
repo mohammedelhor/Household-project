@@ -570,3 +570,82 @@ class ItemEvent(Base):
     item: Mapped["ShoppingListItem"] = relationship(
         back_populates="events",
     )
+
+
+class SuggestionFeedback(Base):
+    """What a person told us about a suggestion: "not now", "never", "bought it
+    elsewhere", or "start suggesting it again".
+
+    APPEND-ONLY, like item_events. A later answer does not edit an earlier one;
+    it is a NEW row, and the NEWEST row for a (scope, product) is the one that
+    counts. Why: the history of "we suggested it and the person said no" is the
+    most honest signal we will ever get about our own mistakes (it can later
+    help evaluate and train suggestions), so it must never be rewritten.
+    The real guard is privilege: scripts/setup_roles.py grants the API only
+    SELECT and INSERT on this table.
+
+    SCOPE
+    -----
+    Like a shopping list, a row belongs to EXACTLY ONE scope: a user (personal
+    suggestions) or a household. Saying "never suggest milk" in the household
+    scope must not hide the user's personal milk suggestion, and the other way
+    round, because suggestions are per scope and never pooled.
+
+    ACTIONS
+    -------
+    snoozed           hide until `snooze_until` (required for this action only)
+    never             hide until a later 'resumed'
+    bought_elsewhere  the purchase itself is recorded in item_events (through the
+                      normal shopping-list code); this row only hides the
+                      suggestion until the published file has caught up
+    resumed           cancels an earlier 'snoozed' or 'never'
+    """
+
+    __tablename__ = "suggestion_feedback"
+
+    __table_args__ = (
+        CheckConstraint(
+            """
+            (scope_user_id IS NOT NULL AND scope_household_id IS NULL)
+            OR
+            (scope_user_id IS NULL AND scope_household_id IS NOT NULL)
+            """,
+            name="ck_suggestion_feedback_exactly_one_scope",
+        ),
+        CheckConstraint(
+            "action IN ('snoozed', 'never', 'bought_elsewhere', 'resumed')",
+            name="ck_suggestion_feedback_action",
+        ),
+        # A snooze needs an end date; no other action may carry one.
+        CheckConstraint(
+            """
+            (action = 'snoozed' AND snooze_until IS NOT NULL)
+            OR
+            (action <> 'snoozed' AND snooze_until IS NULL)
+            """,
+            name="ck_suggestion_feedback_snooze_until",
+        ),
+        Index("ix_suggestion_feedback_user_product", "scope_user_id", "product_id", "occurred_at"),
+        Index("ix_suggestion_feedback_household_product", "scope_household_id", "product_id", "occurred_at"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+
+    scope_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    scope_household_id: Mapped[int | None] = mapped_column(ForeignKey("households.id"), nullable=True)
+
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), nullable=False)
+
+    action: Mapped[str] = mapped_column(String(20), nullable=False)
+
+    snooze_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    # Who answered (a household has several people). If the account is deleted
+    # the row stays, only the name is dropped (same rule as item_events).
+    actor_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+
+    occurred_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )

@@ -75,6 +75,14 @@ CHECKS: list[tuple[str, list[str], bool]] = [
     ("cannot DELETE from household_membership_events",
      ["DELETE FROM household_membership_events WHERE id = -1"], False),
     ("cannot TRUNCATE household_membership_events", ["TRUNCATE household_membership_events"], False),
+        # --- and around the answers people give to suggestions ----------------
+    ("has INSERT on suggestion_feedback",
+     ["DO $$ BEGIN IF NOT has_table_privilege(current_user, 'suggestion_feedback', 'INSERT') "
+      "THEN RAISE EXCEPTION 'no insert'; END IF; END $$"], True),
+    ("cannot UPDATE suggestion_feedback",
+     ["UPDATE suggestion_feedback SET action = action WHERE id = -1"], False),
+    ("cannot DELETE from suggestion_feedback", ["DELETE FROM suggestion_feedback WHERE id = -1"], False),
+    ("cannot TRUNCATE suggestion_feedback", ["TRUNCATE suggestion_feedback"], False),
     ("cannot read alembic_version", ["SELECT version_num FROM alembic_version"], False),
     ("cannot create roles", ["CREATE ROLE app_runtime_should_not_exist"], False),
     # --- no hidden shortcuts ----------------------------------------------

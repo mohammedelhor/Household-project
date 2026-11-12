@@ -2,8 +2,10 @@
 
 from datetime import date, datetime
 from typing import Literal
+from decimal import Decimal
 
-from pydantic import BaseModel
+
+from pydantic import BaseModel, Field
 
 Status = Literal["overdue", "due_soon", "not_yet", "unknown"]
 ScopeType = Literal["household", "user"]
@@ -34,3 +36,38 @@ class SuggestionsRead(BaseModel):
     dataset_run_id: str
     stale: bool                     # the file is older than the configured limit
     suggestions: list[SuggestionRead]
+
+
+class FeedbackCreate(BaseModel):
+    """A person's answer about one suggestion."""
+    scope_type: ScopeType
+    scope_id: int
+    product_id: int
+    # snooze = "not right now" (7 days) | never = "stop suggesting this"
+    # bought_elsewhere = "I bought it somewhere else" (a real purchase)
+    # resume = "start suggesting it again"
+    action: Literal["snooze", "never", "bought_elsewhere", "resume"]
+    # Only for bought_elsewhere: the list the purchase is recorded on, and
+    # optionally how much (default: 1 of the product's default unit).
+    list_id: int | None = None
+    quantity: Decimal | None = Field(default=None, gt=0)
+    unit: str | None = None
+
+
+class FeedbackRead(BaseModel):
+    scope_type: ScopeType
+    scope_id: int
+    product_id: int
+    action: Literal["snoozed", "never", "bought_elsewhere", "resumed"]
+    snooze_until: datetime | None
+    occurred_at: datetime
+
+
+class HiddenSuggestionRead(BaseModel):
+    """A suggestion the person switched off and could switch back on."""
+    scope_type: ScopeType
+    scope_id: int
+    product_id: int
+    product_name: str
+    action: Literal["snoozed", "never"]
+    snooze_until: datetime | None

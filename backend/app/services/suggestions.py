@@ -26,6 +26,7 @@ cheaper than a shared package); a unit test fails if the two ever disagree.
 import json
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from typing import NamedTuple
 
 from pydantic import BaseModel, ValidationError
 
@@ -61,7 +62,36 @@ class _File(BaseModel):
     as_of_date: date
     dataset: _Dataset
     suggestions: list[_Entry]
+class FeedbackState(NamedTuple):
+    """The newest answer a person gave about one (scope, product).
 
+    Plain values on purpose, so this module needs no database: the caller
+    (services/suggestion_feedback.py) turns rows into these.
+    """
+    action: str                       # snoozed | never | bought_elsewhere | resumed
+    snooze_until: datetime | None
+    occurred_at: datetime
+
+
+def _aware(moment: datetime) -> datetime:
+    """SQLite hands back naive datetimes; treat them as UTC like everything else."""
+    return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+
+
+def is_hidden(feedback: FeedbackState | None, *, now: datetime, generated_at: datetime) -> bool:
+    """Should a suggestion be left out because of what the person said?"""
+    if feedback is None or feedback.action == "resumed":
+        return False
+    if feedback.action == "never":
+        return True
+    if feedback.action == "snoozed":
+        return feedback.snooze_until is not None and now < _aware(feedback.snooze_until)
+    if feedback.action == "bought_elsewhere":
+        # The purchase is in the database at once, but the published file only
+        # knows it after the next pipeline run. Until then the old file would
+        # keep saying "overdue", which is exactly what the person corrected.
+        return _aware(generated_at) <= _aware(feedback.occurred_at)
+    return False
 
 def status_for(days_until: int) -> str:
     if days_until < 0:
@@ -77,6 +107,7 @@ def load_suggestions(
     stale_after_days: int,
     allowed_scopes: set[tuple[str, int]],
     waiting: dict[tuple[str, int], dict[int, int]] | None = None,
+    feedback: dict[tuple[tuple[str, int], int], FeedbackState] | None = None,
 ) -> SuggestionsRead:
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
@@ -91,11 +122,19 @@ def load_suggestions(
         )
 
     waiting = waiting or {}
+    feedback = feedback or {}
+    generated_at = parsed.generated_at
+    if generated_at.tzinfo is None:
+        generated_at = generated_at.replace(tzinfo=timezone.utc)
+
     items: list[SuggestionRead] = []
     for entry in parsed.suggestions:
         scope = (entry.scope_type, entry.scope_id)
         if scope not in allowed_scopes:
             continue                      # another family's data: never returned
+        # What the person said ("not now", "never"...) is applied here, live.
+        if is_hidden(feedback.get((scope, entry.product_id)), now=now, generated_at=generated_at):
+            continue
         if entry.expected_date is None:
             days_until, status = None, "unknown"
         else:
@@ -111,9 +150,7 @@ def load_suggestions(
     items.sort(key=lambda s: (s.days_until is None, s.days_until or 0, s.product_name,
                               s.scope_type, s.scope_id))
 
-    generated_at = parsed.generated_at
-    if generated_at.tzinfo is None:
-        generated_at = generated_at.replace(tzinfo=timezone.utc)
+
     return SuggestionsRead(
         generated_at=generated_at,
         as_of_date=parsed.as_of_date,
