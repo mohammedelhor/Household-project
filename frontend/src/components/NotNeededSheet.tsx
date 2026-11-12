@@ -1,0 +1,93 @@
+/**
+ * The bottom sheet that opens from "Not needed" on a suggestion.
+ * Its choices and wording come from features/suggestions/feedback.ts.
+ *
+ * Accessibility: it is a modal dialog (role="dialog" aria-modal), the first
+ * choice takes focus when it opens, Escape and a tap on the dim background
+ * close it, and every button is at least 44 px tall.
+ */
+import { useEffect } from 'react'
+import { ApiError } from '../api/client'
+import type { FeedbackAction, ShoppingListSummary, Suggestion } from '../api/types'
+import { feedbackOptions, feedbackRequest } from '../features/suggestions/feedback'
+import { useAnswerSuggestion } from '../features/suggestions/feedbackApi'
+
+export default function NotNeededSheet({
+  suggestion,
+  lists,
+  onClose,
+  onAnswered,
+}: {
+  suggestion: Suggestion
+  lists: ShoppingListSummary[]
+  onClose: () => void
+  /** called once the server accepted the answer */
+  onAnswered: (action: FeedbackAction) => void
+}) {
+  const answer = useAnswerSuggestion()
+  const options = feedbackOptions(suggestion, lists)
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  function choose(action: FeedbackAction) {
+    answer.mutate(feedbackRequest(suggestion, action, lists), {
+      onSuccess: () => onAnswered(action),
+    })
+  }
+
+  return (
+    <>
+      <div className="fixed inset-0 z-40 bg-ink/45" onClick={onClose} aria-hidden="true" />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="not-needed-title"
+        className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md flex-col gap-2.5 rounded-t-[20px] bg-ground px-5 pb-6 pt-3"
+      >
+        <div className="mb-1.5 h-1 w-10 self-center rounded-full bg-field" aria-hidden="true" />
+        <h2 id="not-needed-title" className="text-lg font-bold">
+          {suggestion.product_name}: why not needed?
+        </h2>
+        <p className="mb-1 text-[13px] leading-snug text-muted">
+          Your answer helps us suggest better next time.
+        </p>
+
+        {options.map((option, index) => (
+          <button
+            key={option.action}
+            type="button"
+            autoFocus={index === 0}
+            disabled={answer.isPending}
+            onClick={() => choose(option.action)}
+            className="flex min-h-15 flex-col items-start gap-0.5 rounded-xl border border-line bg-card px-3.5 py-2.5 text-left disabled:opacity-60"
+          >
+            <span className={`text-[15px] font-semibold ${option.danger ? 'text-danger' : ''}`}>
+              {option.title}
+            </span>
+            <span className="text-[12.5px] leading-snug text-muted">{option.hint}</span>
+          </button>
+        ))}
+
+        {answer.isError && (
+          <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger">
+            {answer.error instanceof ApiError ? answer.error.message : 'Something went wrong. Try again.'}
+          </p>
+        )}
+
+        <button
+          type="button"
+          onClick={onClose}
+          className="mt-1 min-h-12 rounded-xl border border-line bg-card text-[15px] font-semibold"
+        >
+          Cancel
+        </button>
+      </div>
+    </>
+  )
+}
