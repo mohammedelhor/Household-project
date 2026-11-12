@@ -18,8 +18,8 @@ htmlcov/
 
 # Local IDE settings
 .vscode/
-data/
-data/
+data/*
+!data/reference/
 
 data_engineering/synthetic_ground_truth.json
 data_old*/

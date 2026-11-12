@@ -1,0 +1,273 @@
+name,category,default_unit
+Milk,Dairy & eggs,liter
+Long-life milk,Dairy & eggs,liter
+Powdered milk,Dairy & eggs,kg
+Condensed milk,Dairy & eggs,piece
+Yogurt,Dairy & eggs,kg
+Greek yogurt,Dairy & eggs,kg
+Butter,Dairy & eggs,g
+Ghee (samna),Dairy & eggs,kg
+White cheese (gebna bayda),Dairy & eggs,kg
+Rumi cheese,Dairy & eggs,kg
+Feta cheese,Dairy & eggs,g
+Cheddar cheese,Dairy & eggs,g
+Mozzarella cheese,Dairy & eggs,g
+Cream cheese,Dairy & eggs,g
+Processed cheese triangles,Dairy & eggs,piece
+Cooking cream,Dairy & eggs,ml
+Heavy cream,Dairy & eggs,ml
+Eggs,Dairy & eggs,piece
+Baladi bread,Bread & bakery,piece
+Toast bread,Bread & bakery,piece
+Pita bread,Bread & bakery,piece
+Croissant,Bread & bakery,piece
+Rusks,Bread & bakery,piece
+Rice,Grains & cereals,kg
+Basmati rice,Grains & cereals,kg
+Short-grain rice,Grains & cereals,kg
+Bulgur,Grains & cereals,kg
+Freekeh,Grains & cereals,kg
+Oats,Grains & cereals,g
+Cornflakes,Grains & cereals,g
+Semolina,Grains & cereals,kg
+Couscous,Grains & cereals,g
+Vermicelli,Grains & cereals,g
+Barley,Grains & cereals,kg
+Popcorn kernels,Grains & cereals,g
+Cereal bars,Grains & cereals,piece
+Spaghetti,Pasta & noodles,g
+Penne,Pasta & noodles,g
+Macaroni,Pasta & noodles,g
+Lasagna sheets,Pasta & noodles,g
+Instant noodles,Pasta & noodles,piece
+Red lentils,Legumes,kg
+Brown lentils,Legumes,kg
+Fava beans (dried),Legumes,kg
+Chickpeas (dried),Legumes,kg
+White beans (dried),Legumes,kg
+Black-eyed peas,Legumes,kg
+Split peas,Legumes,kg
+Tomatoes,Vegetables,kg
+Cucumbers,Vegetables,kg
+Potatoes,Vegetables,kg
+Sweet potatoes,Vegetables,kg
+Onions,Vegetables,kg
+Garlic,Vegetables,g
+Carrots,Vegetables,kg
+Zucchini,Vegetables,kg
+Eggplant,Vegetables,kg
+Bell peppers,Vegetables,kg
+Green peppers,Vegetables,kg
+Hot peppers,Vegetables,g
+Lettuce,Vegetables,piece
+Cabbage,Vegetables,piece
+Cauliflower,Vegetables,piece
+Broccoli,Vegetables,piece
+Spinach,Vegetables,kg
+Molokhia,Vegetables,kg
+Okra,Vegetables,kg
+Green beans,Vegetables,kg
+Green peas,Vegetables,kg
+Corn on the cob,Vegetables,piece
+Mushrooms,Vegetables,g
+Parsley,Vegetables,piece
+Coriander (fresh),Vegetables,piece
+Dill,Vegetables,piece
+Fresh mint,Vegetables,piece
+Arugula,Vegetables,piece
+Leeks,Vegetables,kg
+Pumpkin,Vegetables,kg
+Beetroot,Vegetables,kg
+Radish,Vegetables,piece
+Spring onions,Vegetables,piece
+Celery,Vegetables,piece
+Ginger,Vegetables,g
+Lemons,Fruit,kg
+Bananas,Fruit,kg
+Apples,Fruit,kg
+Oranges,Fruit,kg
+Mandarins,Fruit,kg
+Grapes,Fruit,kg
+Strawberries,Fruit,kg
+Watermelon,Fruit,piece
+Melon,Fruit,piece
+Mango,Fruit,kg
+Guava,Fruit,kg
+Pomegranate,Fruit,kg
+Dates,Fruit,kg
+Figs,Fruit,kg
+Peaches,Fruit,kg
+Pears,Fruit,kg
+Plums,Fruit,kg
+Apricots,Fruit,kg
+Pineapple,Fruit,piece
+Avocado,Fruit,piece
+Raisins,Fruit,g
+Dried apricots,Fruit,g
+Whole chicken,Meat & poultry,kg
+Chicken breast,Meat & poultry,kg
+Chicken thighs,Meat & poultry,kg
+Beef,Meat & poultry,kg
+Minced beef,Meat & poultry,kg
+Lamb,Meat & poultry,kg
+Beef liver,Meat & poultry,kg
+Beef sausages,Meat & poultry,g
+Burger patties,Meat & poultry,piece
+Turkey slices,Meat & poultry,g
+Tilapia,Fish & seafood,kg
+Fish fillet,Fish & seafood,kg
+Shrimp,Fish & seafood,kg
+Canned tuna,Fish & seafood,piece
+Canned sardines,Fish & seafood,piece
+Sunflower oil,Oils & fats,liter
+Olive oil,Oils & fats,liter
+Corn oil,Oils & fats,liter
+Vegetable ghee,Oils & fats,kg
+Salt,Spices & seasonings,kg
+Black pepper,Spices & seasonings,g
+Cumin,Spices & seasonings,g
+Coriander seeds,Spices & seasonings,g
+Cinnamon,Spices & seasonings,g
+Turmeric,Spices & seasonings,g
+Paprika,Spices & seasonings,g
+Chili powder,Spices & seasonings,g
+Cardamom,Spices & seasonings,g
+Cloves,Spices & seasonings,g
+Bay leaves,Spices & seasonings,g
+Mixed spices,Spices & seasonings,g
+Dried mint,Spices & seasonings,g
+Oregano,Spices & seasonings,g
+Thyme,Spices & seasonings,g
+Sesame seeds,Spices & seasonings,g
+Nigella seeds,Spices & seasonings,g
+Curry powder,Spices & seasonings,g
+Garlic powder,Spices & seasonings,g
+Vanilla,Spices & seasonings,piece
+Stock cubes,Spices & seasonings,piece
+Sugar,Condiments & spreads,kg
+Brown sugar,Condiments & spreads,kg
+Tomato paste,Condiments & spreads,piece
+Tomato sauce,Condiments & spreads,piece
+Ketchup,Condiments & spreads,g
+Mayonnaise,Condiments & spreads,g
+Mustard,Condiments & spreads,g
+Vinegar,Condiments & spreads,ml
+Hot sauce,Condiments & spreads,ml
+Soy sauce,Condiments & spreads,ml
+Tahini,Condiments & spreads,g
+Black molasses,Condiments & spreads,g
+Honey,Condiments & spreads,g
+Jam,Condiments & spreads,g
+Chocolate spread,Condiments & spreads,g
+Peanut butter,Condiments & spreads,g
+Halawa,Condiments & spreads,g
+Pickles,Condiments & spreads,g
+Olives,Condiments & spreads,g
+Canned fava beans,Canned & jarred,piece
+Canned chickpeas,Canned & jarred,piece
+Canned corn,Canned & jarred,piece
+Canned peas,Canned & jarred,piece
+Canned tomatoes,Canned & jarred,piece
+Canned mushrooms,Canned & jarred,piece
+Potato chips,Snacks & sweets,piece
+Chocolate bar,Snacks & sweets,piece
+Biscuits,Snacks & sweets,piece
+Cake,Snacks & sweets,piece
+Wafers,Snacks & sweets,piece
+Mixed nuts,Snacks & sweets,g
+Peanuts,Snacks & sweets,g
+Almonds,Snacks & sweets,g
+Walnuts,Snacks & sweets,g
+Cashews,Snacks & sweets,g
+Pistachios,Snacks & sweets,g
+Sunflower seeds,Snacks & sweets,g
+Pumpkin seeds,Snacks & sweets,g
+Candy,Snacks & sweets,g
+Chewing gum,Snacks & sweets,piece
+Ice cream,Snacks & sweets,piece
+Bottled water,Beverages,liter
+Sparkling water,Beverages,liter
+Juice,Beverages,liter
+Soft drinks,Beverages,liter
+Black tea,Tea & coffee,g
+Green tea,Tea & coffee,piece
+Herbal tea,Tea & coffee,piece
+Hibiscus (karkadeh),Tea & coffee,g
+Chamomile,Tea & coffee,piece
+Ground coffee,Tea & coffee,g
+Turkish coffee,Tea & coffee,g
+Instant coffee,Tea & coffee,g
+Cocoa powder,Tea & coffee,g
+Coffee creamer,Tea & coffee,piece
+Frozen vegetables,Frozen,kg
+Frozen french fries,Frozen,kg
+Frozen chicken nuggets,Frozen,g
+Frozen fish,Frozen,kg
+Frozen molokhia,Frozen,g
+Frozen okra,Frozen,kg
+Frozen spinach,Frozen,kg
+Flour,Baking,kg
+Whole wheat flour,Baking,kg
+Baking powder,Baking,g
+Baking soda,Baking,g
+Yeast,Baking,g
+Cornstarch,Baking,g
+Powdered sugar,Baking,g
+Vanilla extract,Baking,ml
+Cooking chocolate,Baking,g
+Shredded coconut,Baking,g
+Gelatin,Baking,g
+Dish soap,Cleaning,ml
+Laundry detergent,Cleaning,kg
+Fabric softener,Cleaning,liter
+Bleach,Cleaning,liter
+All-purpose cleaner,Cleaning,ml
+Glass cleaner,Cleaning,ml
+Floor cleaner,Cleaning,liter
+Toilet cleaner,Cleaning,ml
+Dishwasher tablets,Cleaning,piece
+Sponges,Cleaning,piece
+Rubber gloves,Cleaning,piece
+Air freshener,Cleaning,piece
+Insect spray,Cleaning,piece
+Trash bags,Household supplies,piece
+Aluminum foil,Household supplies,piece
+Cling film,Household supplies,piece
+Baking paper,Household supplies,piece
+Paper towels,Household supplies,piece
+Tissues,Household supplies,piece
+Toilet paper,Household supplies,piece
+Napkins,Household supplies,piece
+Disposable cups,Household supplies,piece
+Plastic bags,Household supplies,piece
+Batteries,Household supplies,piece
+Light bulbs,Household supplies,piece
+Matches,Household supplies,piece
+Shampoo,Personal care,ml
+Conditioner,Personal care,ml
+Body wash,Personal care,ml
+Soap bar,Personal care,piece
+Hand wash,Personal care,ml
+Hand sanitizer,Personal care,ml
+Toothpaste,Personal care,piece
+Toothbrush,Personal care,piece
+Mouthwash,Personal care,ml
+Dental floss,Personal care,piece
+Deodorant,Personal care,piece
+Razors,Personal care,piece
+Shaving cream,Personal care,ml
+Face wash,Personal care,ml
+Moisturizer,Personal care,ml
+Sunscreen,Personal care,ml
+Cotton pads,Personal care,piece
+Cotton buds,Personal care,piece
+Sanitary pads,Personal care,piece
+Wet wipes,Personal care,piece
+Diapers,Baby,piece
+Baby formula,Baby,g
+Baby wipes,Baby,piece
+Baby food,Baby,piece
+Baby shampoo,Baby,ml
+Cat food,Pets,kg
+Dog food,Pets,kg
+Cat litter,Pets,kg
