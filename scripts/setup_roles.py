@@ -76,7 +76,7 @@ ENVIRONMENTS = {
 # Tables the app may NOT update or delete. Add a table here when a later
 # migration makes it append-only too.
 
-APPEND_ONLY = ["item_events", "household_membership_events"]
+APPEND_ONLY = ["item_events", "household_membership_events", "suggestion_feedback"]
 # Tables the app must not touch at all (migration bookkeeping).
 HIDDEN_FROM_APP = ["alembic_version"]
 
