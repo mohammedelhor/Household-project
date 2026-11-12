@@ -1,7 +1,9 @@
 /** قائمة تسوق واحدة: ما يُشترى، ما اشتُري، وزر للإضافة. */
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import type { ShoppingListItem } from '../api/types'
+import Toast from '../components/Toast'
 import {
   useDeleteItem,
   useListItems,
@@ -67,6 +69,8 @@ export default function ListPage() {
   const items = useListItems(listId)
   const setStatus = useSetItemStatus(listId)
   const remove = useDeleteItem(listId)
+  // The item that just moved to Purchased, so the person can undo a mistaken tap.
+  const [justBought, setJustBought] = useState<{ itemId: number; name: string } | null>(null)
 
   const list = lists.data?.find((l) => l.id === listId)
   // الـ API لا يرتّب العناصر: الأقدم أولاً ترتيب ثابت
@@ -120,7 +124,12 @@ export default function ListPage() {
               <ItemRow
                 key={item.id}
                 item={item}
-                onToggle={() => setStatus.mutate({ itemId: item.id, status: 'purchased' })}
+                onToggle={() =>
+                  setStatus.mutate(
+                    { itemId: item.id, status: 'purchased' },
+                    { onSuccess: () => setJustBought({ itemId: item.id, name: item.product_name }) },
+                  )
+                }
                 onDelete={() => remove.mutate(item.id)}
               />
             ))}
@@ -156,6 +165,20 @@ export default function ListPage() {
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         Add item
       </Link>
+      
+      {/* The item did not vanish: it moved to Purchased. One tap brings it back. */}
+      {justBought !== null && (
+        <Toast
+          raised
+          message={`${justBought.name} moved to Purchased`}
+          actionLabel="Undo"
+          onAction={() => {
+            setStatus.mutate({ itemId: justBought.itemId, status: 'needed' })
+            setJustBought(null)
+          }}
+          onClose={() => setJustBought(null)}
+        />
+      )}
     </main>
   )
 }

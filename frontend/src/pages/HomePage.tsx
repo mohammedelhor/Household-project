@@ -18,6 +18,7 @@ import ScopeTag from '../components/ScopeTag'
 import { useAuth } from '../features/auth/AuthContext'
 import { useLists } from '../features/lists/api'
 import { useSuggestions } from '../features/suggestions/api'
+import { useDismissFlow } from '../features/suggestions/useDismissFlow'
 import { statusClasses, statusLabel } from '../features/suggestions/format'
 import {
   formatDay,
@@ -63,8 +64,7 @@ function CardAction({ s, lists }: { s: Suggestion; lists: ShoppingListSummary[] 
   )
 }
 
-function NeededCard({ s, lists, now, staleDays }: { s: Suggestion; lists: ShoppingListSummary[]; now: number; staleDays: number | null }) {
-  return (
+function NeededCard({ s, lists, now, staleDays, onDismiss }: { s: Suggestion; lists: ShoppingListSummary[]; now: number; staleDays: number | null; onDismiss: (s: Suggestion) => void }) {  return (
     <div className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-b-0">
       <div className="flex flex-1 flex-col gap-0.5">
         <div className="flex items-center gap-2">
@@ -79,6 +79,13 @@ function NeededCard({ s, lists, now, staleDays }: { s: Suggestion; lists: Shoppi
           {statusLabel(s)}
         </span>
         <CardAction s={s} lists={lists} />
+        <button
+          type="button"
+          onClick={() => onDismiss(s)}
+          className="flex min-h-11 items-center px-1 text-[13px] font-medium text-muted"
+        >
+          Not needed
+        </button>
       </div>
     </div>
   )
@@ -108,15 +115,14 @@ function UpcomingRow({ s, lists }: { s: Suggestion; lists: ShoppingListSummary[]
 }
 
 /** Needed now + Coming up (the "ready" state, and also stale). */
-function Priorities({ groups, lists, now, staleDays }: { groups: HomeGroups; lists: ShoppingListSummary[]; now: number; staleDays: number | null }) {
-  return (
+function Priorities({ groups, lists, now, staleDays, onDismiss }: { groups: HomeGroups; lists: ShoppingListSummary[]; now: number; staleDays: number | null; onDismiss: (s: Suggestion) => void }) {  return (
     <>
       {groups.needed.length > 0 && (
         <section aria-label="Needed now" className="flex flex-col gap-2">
           <Heading className="text-danger">Needed now</Heading>
           <div className="rounded-2xl border border-line bg-card">
             {groups.needed.map((s) => (
-              <NeededCard key={suggestionKey(s)} s={s} lists={lists} now={now} staleDays={staleDays} />
+            <NeededCard key={suggestionKey(s)} s={s} lists={lists} now={now} staleDays={staleDays} onDismiss={onDismiss} />
             ))}
           </div>
         </section>
@@ -248,7 +254,9 @@ export default function HomePage() {
     { isPending: suggestions.isPending, error: suggestions.error, data: suggestions.data },
     now,
   )
+  
   const myLists = lists.data ?? []
+  const flow = useDismissFlow(myLists)
   const staleDays = view.kind === 'ready' || view.kind === 'learning' ? view.staleDays : null
 
   const subtitle =
@@ -320,8 +328,7 @@ export default function HomePage() {
       {view.kind === 'ready' && (
         <>
           {view.staleDays !== null && <StaleBanner days={view.staleDays} />}
-          <Priorities groups={view.groups} lists={myLists} now={now} staleDays={view.staleDays} />
-          {view.groups.learning.length > 0 && (
+          <Priorities groups={view.groups} lists={myLists} now={now} staleDays={view.staleDays} onDismiss={flow.open} />          {view.groups.learning.length > 0 && (
             <p className="text-xs leading-snug text-muted">
               {view.groups.learning.length} more {view.groups.learning.length === 1 ? 'product is' : 'products are'} still
               learning: not enough history for a date yet.
@@ -347,6 +354,7 @@ export default function HomePage() {
           </Link>
         </div>
       )}
+      {flow.ui}
     </main>
   )
 }

@@ -103,3 +103,32 @@ export interface Household {
   my_role: Role // دور المستخدم نفسه: يحدد الأزرار التي تظهر
   members: HouseholdMember[]
 }
+
+// ---------------------------------------------------------------------------
+// Answering a suggestion ("Not needed")
+// ---------------------------------------------------------------------------
+
+/** snooze = "not right now" (hidden 7 days) | never = "stop suggesting this" |
+ *  bought_elsewhere = "I bought it somewhere else" (a real purchase) |
+ *  resume = "start suggesting it again" */
+export type FeedbackAction = 'snooze' | 'never' | 'bought_elsewhere' | 'resume'
+
+/** POST /api/v1/suggestions/feedback */
+export interface FeedbackRequest {
+  scope_type: 'household' | 'user'
+  scope_id: number
+  product_id: number
+  action: FeedbackAction
+  /** only for bought_elsewhere: the list the purchase is recorded on */
+  list_id?: number
+}
+
+/** GET /api/v1/suggestions/hidden: what the person switched off */
+export interface HiddenSuggestion {
+  scope_type: 'household' | 'user'
+  scope_id: number
+  product_id: number
+  product_name: string
+  action: 'snoozed' | 'never'
+  snooze_until: string | null
+}
