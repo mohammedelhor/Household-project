@@ -74,6 +74,7 @@ export interface ShoppingListItem {
   unit: string
   product_id: number | null
   status: 'needed' | 'purchased'
+  category: string | null
 }
 
 export interface Product {

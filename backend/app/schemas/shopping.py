@@ -98,3 +98,4 @@ class ShoppingListItemRead(BaseModel):
     unit: str
     product_id: int | None
     status: Literal["needed", "purchased"]
+    category: str | None = None

@@ -11,8 +11,7 @@ import {
   useLists,
   useSetItemStatus,
 } from '../features/lists/api'
-import { formatQuantity, printableLines, printDate } from '../features/lists/print'
-
+import { formatQuantity, groupedLines, printDate, shareList, shareText } from '../features/lists/print'
 function ItemRow({
   item,
   onToggle,
@@ -75,7 +74,21 @@ export default function ListPage() {
   const sorted = [...(items.data ?? [])].sort((a, b) => a.id - b.id)
   const needed = sorted.filter((i) => i.status === 'needed')
   const bought = sorted.filter((i) => i.status === 'purchased')
-
+  const groups = groupedLines(sorted)
+  // Tells the person what Share did ("copied" on desktop, where there is no share sheet).
+  const [shareNote, setShareNote] = useState<string | null>(null)
+  async function onShare() {
+    const title = list?.name ?? 'Shopping list'
+    const result = await shareList(title, shareText(title, printDate(openedAt), groups))
+    setShareNote(
+      result === 'copied'
+        ? 'List copied. Paste it in a message.'
+        : result === 'failed'
+          ? 'Could not share the list.'
+          : null,
+    )
+  }
+  
   const actionError = setStatus.error ?? remove.error
 
   return (
@@ -93,18 +106,34 @@ export default function ListPage() {
               </span>
             )}
           </div>
-          {needed.length > 0 && (
-            <button
-              type="button"
-              onClick={() => window.print()}
-              aria-label="Print the shopping list"
-              className="ml-auto flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-brand"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 14h10v6H7z" /></svg>
-              Print
-            </button>
+            {needed.length > 0 && (
+            <div className="ml-auto flex items-center">
+              <button
+                type="button"
+                onClick={() => void onShare()}
+                aria-label="Share the shopping list as text"
+                className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-brand"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14" /></svg>
+                Share
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                aria-label="Print the shopping list"
+                className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-brand"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 14h10v6H7z" /></svg>
+                Print
+              </button>
+            </div>
           )}
         </header>
+        {shareNote && (
+          <p role="status" className="rounded-lg bg-brand-soft px-3 py-2.5 text-sm text-brand-dark">
+            {shareNote}
+          </p>
+        )}
 
         {items.isPending && <p role="status" className="text-muted">Loading…</p>}
         {items.isError && (
@@ -195,7 +224,7 @@ export default function ListPage() {
       <PrintSheet
         listName={list?.name ?? 'Shopping list'}
         dateText={printDate(openedAt)}
-        lines={printableLines(sorted)}
+        lines={groups.flatMap((group) => group.lines)}
       />
     </>
   )

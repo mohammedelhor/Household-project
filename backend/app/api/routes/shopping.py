@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 from pydantic import BaseModel
 from typing import Literal
 
@@ -306,7 +306,9 @@ def read_shopping_list_items(
 
     return list(
         db.scalars(
-            select(ShoppingListItem).where(
+            select(ShoppingListItem)
+            .options(selectinload(ShoppingListItem.product))
+            .where(
                 ShoppingListItem.list_id == list_id,
                 ShoppingListItem.archived_at.is_(None),
             )
