@@ -19,7 +19,7 @@ export default function AppShell() {
       {/* مثبّت في الأسفل وبعرض الصفحة نفسه */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 mx-auto flex h-19 max-w-md items-center justify-around border-t border-line bg-card px-3"
+        className="fixed inset-x-0 bottom-0 mx-auto flex h-19 max-w-md items-center justify-around border-t border-line bg-card px-3 print:hidden"
       >
         <NavLink to="/" end className={tabClass}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>

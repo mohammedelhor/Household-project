@@ -475,6 +475,11 @@ class ShoppingListItem(Base):
     events: Mapped[list["ItemEvent"]] = relationship(
         back_populates="item",
     )
+    @property
+    def category(self) -> str | None:
+        """Aisle/category of the linked product (None for free-text items)."""
+        return self.product.category if self.product is not None else None
+    
 class ItemEvent(Base):
     """Append-only history of what happened to a shopping-list item.
 
