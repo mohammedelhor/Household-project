@@ -1,8 +1,9 @@
-/** قائمة تسوق واحدة: ما يُشترى، ما اشتُري، وزر للإضافة. */
+/** One shopping list: what to buy, what is bought, and a button to add. */
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import type { ShoppingListItem } from '../api/types'
+import PrintSheet from '../components/PrintSheet'
 import Toast from '../components/Toast'
 import {
   useDeleteItem,
@@ -10,12 +11,7 @@ import {
   useLists,
   useSetItemStatus,
 } from '../features/lists/api'
-
-/** "2.000" -> "2" و "1.500" -> "1.5": الكمية كما يكتبها الناس. */
-function formatQuantity(q: string): string {
-  const n = Number(q)
-  return Number.isFinite(n) ? String(n) : q
-}
+import { formatQuantity, printableLines, printDate } from '../features/lists/print'
 
 function ItemRow({
   item,
@@ -69,11 +65,13 @@ export default function ListPage() {
   const items = useListItems(listId)
   const setStatus = useSetItemStatus(listId)
   const remove = useDeleteItem(listId)
+  // The day shown on the printed list (read once, so renders stay predictable).
+  const [openedAt] = useState(() => new Date())
   // The item that just moved to Purchased, so the person can undo a mistaken tap.
   const [justBought, setJustBought] = useState<{ itemId: number; name: string } | null>(null)
 
   const list = lists.data?.find((l) => l.id === listId)
-  // الـ API لا يرتّب العناصر: الأقدم أولاً ترتيب ثابت
+  // the API returns items in no particular order: oldest first is stable
   const sorted = [...(items.data ?? [])].sort((a, b) => a.id - b.id)
   const needed = sorted.filter((i) => i.status === 'needed')
   const bought = sorted.filter((i) => i.status === 'purchased')
@@ -81,104 +79,124 @@ export default function ListPage() {
   const actionError = setStatus.error ?? remove.error
 
   return (
-    <main className="relative flex flex-col gap-5 px-5 pt-5">
-      <header className="flex items-center gap-1">
-        <Link to="/lists" aria-label="Back to lists" className="flex h-11 w-11 items-center justify-center">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
-        </Link>
-        <div className="flex flex-col">
-          <h1 className="text-xl font-bold tracking-tight">{list?.name ?? 'Shopping list'}</h1>
-          {list && (
-            <span className="text-[13px] text-muted">
-              {list.scope_type === 'household' ? 'Household list' : 'Personal list'}
-            </span>
+    <>
+      <main className="relative flex flex-col gap-5 px-5 pt-5 print:hidden">
+        <header className="flex items-center gap-1">
+          <Link to="/lists" aria-label="Back to lists" className="flex h-11 w-11 items-center justify-center">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+          </Link>
+          <div className="flex flex-col">
+            <h1 className="text-xl font-bold tracking-tight">{list?.name ?? 'Shopping list'}</h1>
+            {list && (
+              <span className="text-[13px] text-muted">
+                {list.scope_type === 'household' ? 'Household list' : 'Personal list'}
+              </span>
+            )}
+          </div>
+          {needed.length > 0 && (
+            <button
+              type="button"
+              onClick={() => window.print()}
+              aria-label="Print the shopping list"
+              className="ml-auto flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-brand"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 14h10v6H7z" /></svg>
+              Print
+            </button>
           )}
-        </div>
-      </header>
+        </header>
 
-      {items.isPending && <p role="status" className="text-muted">Loading…</p>}
-      {items.isError && (
-        <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger">
-          {items.error instanceof ApiError && items.error.status === 404
-            ? 'This list was not found.'
-            : 'Could not load this list.'}
-        </p>
-      )}
-      {actionError && (
-        <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger">
-          {actionError instanceof ApiError ? actionError.message : 'Something went wrong.'}
-        </p>
-      )}
-
-      {items.isSuccess && sorted.length === 0 && (
-        <p className="text-muted">Nothing here yet. Add your first item.</p>
-      )}
-
-      {needed.length > 0 && (
-        <section aria-label="To buy" className="flex flex-col gap-2">
-          <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">
-            To buy · {needed.length}
-          </h2>
-          <div className="rounded-2xl border border-line bg-card">
-            {needed.map((item) => (
-              <ItemRow
-                key={item.id}
-                item={item}
-                onToggle={() =>
-                  setStatus.mutate(
-                    { itemId: item.id, status: 'purchased' },
-                    { onSuccess: () => setJustBought({ itemId: item.id, name: item.product_name }) },
-                  )
-                }
-                onDelete={() => remove.mutate(item.id)}
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {bought.length > 0 && (
-        <section aria-label="Purchased" className="flex flex-col gap-2">
-          <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">
-            Purchased · {bought.length}
-          </h2>
-          <div className="rounded-2xl border border-line bg-card">
-            {bought.map((item) => (
-              <ItemRow
-                key={item.id}
-                item={item}
-                onToggle={() => setStatus.mutate({ itemId: item.id, status: 'needed' })}
-                onDelete={() => remove.mutate(item.id)}
-              />
-            ))}
-          </div>
-          <p className="text-xs leading-snug text-muted">
-            Marking an item purchased keeps it in your history, which is what makes suggestions possible.
+        {items.isPending && <p role="status" className="text-muted">Loading…</p>}
+        {items.isError && (
+          <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger">
+            {items.error instanceof ApiError && items.error.status === 404
+              ? 'This list was not found.'
+              : 'Could not load this list.'}
           </p>
-        </section>
-      )}
+        )}
+        {actionError && (
+          <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger">
+            {actionError instanceof ApiError ? actionError.message : 'Something went wrong.'}
+          </p>
+        )}
 
-      <Link
-        to={`/lists/${listId}/add`}
-        className="fixed bottom-24 right-5 flex h-14 items-center gap-2 rounded-full bg-brand px-5 text-base font-semibold text-white shadow-lg"
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-        Add item
-      </Link>
-      
-      {/* The item did not vanish: it moved to Purchased. One tap brings it back. */}
-      {justBought !== null && (
-        <Toast
-          raised
-          message={`${justBought.name} moved to Purchased`}
-          actionLabel="Undo"
-          onAction={() => {
-            setStatus.mutate({ itemId: justBought.itemId, status: 'needed' })
-            setJustBought(null)
-          }}
-          onClose={() => setJustBought(null)}
-        />
-      )}
-    </main>
+        {items.isSuccess && sorted.length === 0 && (
+          <p className="text-muted">Nothing here yet. Add your first item.</p>
+        )}
+
+        {needed.length > 0 && (
+          <section aria-label="To buy" className="flex flex-col gap-2">
+            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">
+              To buy · {needed.length}
+            </h2>
+            <div className="rounded-2xl border border-line bg-card">
+              {needed.map((item) => (
+                <ItemRow
+                  key={item.id}
+                  item={item}
+                  onToggle={() =>
+                    setStatus.mutate(
+                      { itemId: item.id, status: 'purchased' },
+                      { onSuccess: () => setJustBought({ itemId: item.id, name: item.product_name }) },
+                    )
+                  }
+                  onDelete={() => remove.mutate(item.id)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {bought.length > 0 && (
+          <section aria-label="Purchased" className="flex flex-col gap-2">
+            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">
+              Purchased · {bought.length}
+            </h2>
+            <div className="rounded-2xl border border-line bg-card">
+              {bought.map((item) => (
+                <ItemRow
+                  key={item.id}
+                  item={item}
+                  onToggle={() => setStatus.mutate({ itemId: item.id, status: 'needed' })}
+                  onDelete={() => remove.mutate(item.id)}
+                />
+              ))}
+            </div>
+            <p className="text-xs leading-snug text-muted">
+              Marking an item purchased keeps it in your history, which is what makes suggestions possible.
+            </p>
+          </section>
+        )}
+
+        <Link
+          to={`/lists/${listId}/add`}
+          className="fixed bottom-24 right-5 flex h-14 items-center gap-2 rounded-full bg-brand px-5 text-base font-semibold text-white shadow-lg"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          Add item
+        </Link>
+
+        {/* The item did not vanish: it moved to Purchased. One tap brings it back. */}
+        {justBought !== null && (
+          <Toast
+            raised
+            message={`${justBought.name} moved to Purchased`}
+            actionLabel="Undo"
+            onAction={() => {
+              setStatus.mutate({ itemId: justBought.itemId, status: 'needed' })
+              setJustBought(null)
+            }}
+            onClose={() => setJustBought(null)}
+          />
+        )}
+      </main>
+
+      {/* What the printer sees: only this (the page above is print:hidden). */}
+      <PrintSheet
+        listName={list?.name ?? 'Shopping list'}
+        dateText={printDate(openedAt)}
+        lines={printableLines(sorted)}
+      />
+    </>
   )
 }
