@@ -104,7 +104,7 @@ export function groupForHome(all: Suggestion[]): HomeGroups {
 export type HomeView =
   | { kind: 'loading' }
   /** the server did not answer (or failed): show "try again" */
-  | { kind: 'offline' }
+  | { kind: 'offline'; reason: 'network' | 'server' }
   /** nothing to suggest at all (new user, or the suggestions file does not exist yet) */
   | { kind: 'empty' }
   /** there are suggestions, but none has enough history to give a date */
@@ -116,7 +116,11 @@ interface HomeInput {
   error: unknown
   data: SuggestionsResponse | undefined
 }
-
+/** How old the suggestions file is, but ONLY when the API says it is stale.
+ *  Home and the Suggestions tab both use this, so they never disagree about when to warn. */
+export function staleDaysOf(data: SuggestionsResponse, now: number): number | null {
+  return data.stale ? daysSinceTimestamp(data.generated_at, now) : null
+}
 /**
  * Decide which of the six states to draw.
  * `staleDays` is a number ONLY when the API says the file is stale: that is
@@ -127,7 +131,8 @@ export function homeView(input: HomeInput, now: number): HomeView {
     // 503 = "the suggestions file has not been built yet": a normal, empty
     // state for a new installation, not a failure.
     if (input.error instanceof ApiError && input.error.status === 503) return { kind: 'empty' }
-    return { kind: 'offline' }
+    // status 0 = the request never got an answer; anything else = the server answered with an error
+    return { kind: 'offline', reason: input.error instanceof ApiError && input.error.status === 0 ? 'network' : 'server' }
   }
   if (input.isPending || input.data === undefined) return { kind: 'loading' }
 
@@ -136,7 +141,7 @@ export function homeView(input: HomeInput, now: number): HomeView {
 
   const groups = groupForHome(data.suggestions)
   const age = daysSinceTimestamp(data.generated_at, now)
-  const staleDays = data.stale ? age : null
+  const staleDays = staleDaysOf(data, now)
 
   if (groups.needed.length === 0 && groups.upcoming.length === 0 && groups.learning.length === data.suggestions.length) {
     return { kind: 'learning', groups, staleDays }

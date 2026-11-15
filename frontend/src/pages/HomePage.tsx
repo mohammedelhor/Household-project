@@ -15,6 +15,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { ShoppingListSummary, Suggestion } from '../api/types'
 import ScopeTag from '../components/ScopeTag'
+import SuggestionAction from '../components/SuggestionAction'
 import { useAuth } from '../features/auth/AuthContext'
 import { useLists } from '../features/lists/api'
 import { useSuggestions } from '../features/suggestions/api'
@@ -25,7 +26,6 @@ import {
   homeView,
   reasonLine,
   strengthLine,
-  targetList,
   type HomeGroups,
 } from '../features/suggestions/home'
 
@@ -42,27 +42,27 @@ function Heading({ children, className = 'text-muted' }: { children: string; cla
 }
 
 /** The action of a card: add it to the right list, or say it is already there. */
-function CardAction({ s, lists }: { s: Suggestion; lists: ShoppingListSummary[] }) {
-  if (s.already_on_list && s.on_list_id !== null) {
-    return (
-      <Link to={`/lists/${s.on_list_id}`} className="flex min-h-11 items-center text-sm font-semibold text-brand">
-        On your list
-      </Link>
-    )
-  }
-  const target = targetList(s, lists)
-  // No list of that kind yet (for example a personal rhythm but no personal
-  // list): send the person to the Lists tab, where they can create one.
-  const to = target ? `/lists/${target.id}/add?q=${encodeURIComponent(s.product_name)}` : '/lists'
-  return (
-    <Link
-      to={to}
-      className="flex min-h-11 min-w-16 items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-white"
-    >
-      {target ? 'Add' : 'Open lists'}
-    </Link>
-  )
-}
+// function CardAction({ s, lists }: { s: Suggestion; lists: ShoppingListSummary[] }) {
+//   if (s.already_on_list && s.on_list_id !== null) {
+//     return (
+//       <Link to={`/lists/${s.on_list_id}`} className="flex min-h-11 items-center text-sm font-semibold text-brand">
+//         On your list
+//       </Link>
+//     )
+//   }
+//   const target = targetList(s, lists)
+//   // No list of that kind yet (for example a personal rhythm but no personal
+//   // list): send the person to the Lists tab, where they can create one.
+//   const to = target ? `/lists/${target.id}/add?q=${encodeURIComponent(s.product_name)}` : '/lists'
+//   return (
+//     <Link
+//       to={to}
+//       className="flex min-h-11 min-w-16 items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-white"
+//     >
+//       {target ? 'Add' : 'Open lists'}
+//     </Link>
+//   )
+// }
 
 function NeededCard({ s, lists, now, staleDays, onDismiss }: { s: Suggestion; lists: ShoppingListSummary[]; now: number; staleDays: number | null; onDismiss: (s: Suggestion) => void }) {  return (
     <div className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-b-0">
@@ -78,7 +78,7 @@ function NeededCard({ s, lists, now, staleDays, onDismiss }: { s: Suggestion; li
         <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses(s.status)}`}>
           {statusLabel(s)}
         </span>
-        <CardAction s={s} lists={lists} />
+        <SuggestionAction s={s} lists= {lists} />
         <button
           type="button"
           onClick={() => onDismiss(s)}
@@ -104,7 +104,7 @@ function UpcomingRow({ s, lists }: { s: Suggestion; lists: ShoppingListSummary[]
         )}
       </div>
       {s.already_on_list && s.on_list_id !== null ? (
-        <CardAction s={s} lists={lists} />
+        <SuggestionAction s={s} lists= {lists} />
       ) : (
         <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses(s.status)}`}>
           {statusLabel(s)}
@@ -280,7 +280,10 @@ export default function HomePage() {
         <div className="flex flex-col items-start gap-3 pt-10">
           <h2 role="alert" className="text-xl font-bold">We can't load your home</h2>
           <p className="text-[15px] leading-relaxed text-muted">
-            The server did not answer. Check your connection and try again. Nothing you saved was lost.
+            {view.reason === 'network'
+              ? 'The server did not answer. Check your connection and try again.'
+              : 'Something went wrong on our side. Try again in a moment.'}{' '}
+            Nothing you saved was lost.
           </p>
           <button
             type="button"

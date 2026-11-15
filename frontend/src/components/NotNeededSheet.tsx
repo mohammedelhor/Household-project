@@ -6,9 +6,10 @@
  * choice takes focus when it opens, Escape and a tap on the dim background
  * close it, and every button is at least 44 px tall.
  */
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { ApiError } from '../api/client'
 import type { FeedbackAction, ShoppingListSummary, Suggestion } from '../api/types'
+import { useFocusTrap } from '../lib/focusTrap'
 import { feedbackOptions, feedbackRequest } from '../features/suggestions/feedback'
 import { useAnswerSuggestion } from '../features/suggestions/feedbackApi'
 
@@ -25,6 +26,8 @@ export default function NotNeededSheet({
   onAnswered: (action: FeedbackAction) => void
 }) {
   const answer = useAnswerSuggestion()
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(dialogRef)
   const options = feedbackOptions(suggestion, lists)
 
   useEffect(() => {
@@ -45,6 +48,7 @@ export default function NotNeededSheet({
     <>
       <div className="fixed inset-0 z-40 bg-ink/45" onClick={onClose} aria-hidden="true" />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="not-needed-title"

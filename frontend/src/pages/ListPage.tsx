@@ -1,8 +1,9 @@
 /** One shopping list: what to buy, what is bought, and a button to add. */
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import type { ShoppingListItem } from '../api/types'
+import { withoutPending } from '../features/lists/pendingDelete'
 import PrintSheet from '../components/PrintSheet'
 import Toast from '../components/Toast'
 import {
@@ -68,10 +69,39 @@ export default function ListPage() {
   const [openedAt] = useState(() => new Date())
   // The item that just moved to Purchased, so the person can undo a mistaken tap.
   const [justBought, setJustBought] = useState<{ itemId: number; name: string } | null>(null)
+  // ---- delete with Undo -------------------------------------------------
+  // Tapping X does NOT delete at once: the item is hidden and a message offers
+  // Undo. The real DELETE is sent when the message goes away (or when the
+  // person leaves the screen / starts another action). Undo = nothing was sent.
+  const [pendingDelete, setPendingDelete] = useState<{ itemId: number; name: string } | null>(null)
+  // After the message goes away the item stays hidden until the server has
+  // answered, so it does not flash back for a moment.
+  const [committingId, setCommittingId] = useState<number | null>(null)
+  const pendingRef = useRef(pendingDelete)
+  useEffect(() => {
+    pendingRef.current = pendingDelete
+  })
 
+  function commitDelete(itemId: number) {
+    setCommittingId(itemId)
+    remove.mutate(itemId, { onSettled: () => setCommittingId(null) })
+  }
+  /** Send the waiting delete now (used when something else is about to happen). */
+  function flushPendingDelete() {
+    if (pendingDelete) commitDelete(pendingDelete.itemId)
+    setPendingDelete(null)
+  }
+  // Leaving the screen means "yes, delete it": do not lose it silently.
+  useEffect(() => {
+    return () => {
+      if (pendingRef.current) remove.mutate(pendingRef.current.itemId)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only on unmount; the ref always holds the newest value
+  }, [])
   const list = lists.data?.find((l) => l.id === listId)
   // the API returns items in no particular order: oldest first is stable
-  const sorted = [...(items.data ?? [])].sort((a, b) => a.id - b.id)
+  const visible = withoutPending(items.data ?? [], pendingDelete?.itemId ?? committingId)
+  const sorted = [...visible].sort((a, b) => a.id - b.id)
   const needed = sorted.filter((i) => i.status === 'needed')
   const bought = sorted.filter((i) => i.status === 'purchased')
   const groups = groupedLines(sorted)
@@ -88,7 +118,11 @@ export default function ListPage() {
           : null,
     )
   }
-  
+  function startDelete(item: ShoppingListItem) {
+    flushPendingDelete() // a second delete sends the first one for real
+    setJustBought(null) // one message at a time
+    setPendingDelete({ itemId: item.id, name: item.product_name })
+  }
   const actionError = setStatus.error ?? remove.error
 
   return (
@@ -176,13 +210,14 @@ export default function ListPage() {
                 <ItemRow
                   key={item.id}
                   item={item}
-                  onToggle={() =>
+                  onToggle={() => {
+                    flushPendingDelete()
                     setStatus.mutate(
                       { itemId: item.id, status: 'purchased' },
                       { onSuccess: () => setJustBought({ itemId: item.id, name: item.product_name }) },
                     )
-                  }
-                  onDelete={() => remove.mutate(item.id)}
+                  }}
+                  onDelete={() => startDelete(item)}
                 />
               ))}
             </div>
@@ -200,7 +235,7 @@ export default function ListPage() {
                   key={item.id}
                   item={item}
                   onToggle={() => setStatus.mutate({ itemId: item.id, status: 'needed' })}
-                  onDelete={() => remove.mutate(item.id)}
+                  onDelete={() => startDelete(item)}
                 />
               ))}
             </div>
@@ -218,6 +253,15 @@ export default function ListPage() {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             Add item
           </Link>
+        )}
+        {pendingDelete !== null && (
+          <Toast
+            raised
+            message={`${pendingDelete.name} removed`}
+            actionLabel="Undo"
+            onAction={() => setPendingDelete(null)}
+            onClose={flushPendingDelete}
+          />
         )}
 
         {/* The item did not vanish: it moved to Purchased. One tap brings it back. */}
