@@ -1,6 +1,7 @@
 /** نداءات الخادم الخاصة بقوائم التسوق، كـ hooks من React Query. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../api/client'
+import { appendItem, withStatus } from './optimistic'
 import type {
   ShoppingListItem,
   ShoppingListRead,
@@ -48,7 +49,24 @@ export function useSetItemStatus(listId: number) {
       api.patch<ShoppingListItem>(`/api/v1/shopping-list-items/${v.itemId}/status`, {
         status: v.status,
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: itemsKey(listId) }),
+  // OPTIMISTIC: change the screen first, ask the server after. Each server
+  // call costs several database round trips, and waiting for them made every
+  // tap feel slow. If the server refuses, the list is put back (onError).
+  onMutate: async (v) => {
+    // stop a refresh that is in flight from overwriting our change with old data
+    await queryClient.cancelQueries({ queryKey: itemsKey(listId) })
+    const previous = queryClient.getQueryData<ShoppingListItem[]>(itemsKey(listId))
+    if (previous) queryClient.setQueryData(itemsKey(listId), withStatus(previous, v.itemId, v.status))
+    return { previous }
+  },
+  onError: (_error, _v, context) => {
+    if (context?.previous) queryClient.setQueryData(itemsKey(listId), context.previous)
+  },
+  // Re-read the truth afterwards. `void`: do NOT make the mutation wait for
+  // this refresh (returning the promise did exactly that and doubled the delay).
+  onSettled: () => {
+    void queryClient.invalidateQueries({ queryKey: itemsKey(listId) })
+  },
   })
 }
 
@@ -57,7 +75,10 @@ export function useDeleteItem(listId: number) {
   return useMutation({
     mutationFn: (itemId: number) =>
       api.delete<void>(`/api/v1/shopping-list-items/${itemId}`),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: itemsKey(listId) }),
+  // `void`: refresh in the background, never make the mutation wait for it
+  onSuccess: () => {
+    void queryClient.invalidateQueries({ queryKey: itemsKey(listId) })
+  },
   })
 }
 
@@ -66,6 +87,15 @@ export function useAddItem(listId: number) {
   return useMutation({
     mutationFn: (input: { product_id: number; quantity: string; unit: string }) =>
       api.post<ShoppingListItem>(`/api/v1/shopping-lists/${listId}/items`, input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: itemsKey(listId) }),
+  onSuccess: (created) => {
+    // The server already returned the new item: put it in the list we hold, so
+    // the list screen shows it at once instead of waiting for a second read.
+    queryClient.setQueryData<ShoppingListItem[]>(itemsKey(listId), (old) =>
+      old ? appendItem(old, created) : old,
+    )
+    // ...and still verify in the background (not awaited: that wait is what
+    // kept the "Adding..." button on screen for a whole extra round of requests).
+    void queryClient.invalidateQueries({ queryKey: itemsKey(listId) })
+  },
   })
 }
