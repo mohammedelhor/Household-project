@@ -7,29 +7,20 @@
  *  - a suggestion with no usable history shows no date and no urgency colour.
  */
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+
 import { ApiError } from '../api/client'
 import type { ShoppingListSummary, Suggestion } from '../api/types'
 import ScopeTag from '../components/ScopeTag'
+import SuggestionAction from '../components/SuggestionAction'
 import { useLists } from '../features/lists/api'
 import { useSuggestions } from '../features/suggestions/api'
+import { formatDay, staleDaysOf } from '../features/suggestions/home'
 import { hiddenLabel } from '../features/suggestions/feedback'
 import { useAnswerSuggestion, useHiddenSuggestions } from '../features/suggestions/feedbackApi'
 import { historyHint, statusClasses, statusLabel } from '../features/suggestions/format'
 import { useDismissFlow } from '../features/suggestions/useDismissFlow'
 
-/** "2026-11-12" -> "12 Nov". Parsed as a LOCAL date on purpose: `new Date("2026-11-12")`
- *  would be read as UTC midnight and could show the previous day in some time zones. */
-function formatDay(isoDate: string): string {
-  const [y, m, d] = isoDate.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-}
 
-/** The list a suggestion should be added to: the household's for a household
- *  rhythm, the user's own for a personal one. */
-function targetList(s: Suggestion, lists: ShoppingListSummary[]): ShoppingListSummary | undefined {
-  return lists.find((l) => l.scope_type === s.scope_type)
-}
 
 function SuggestionCard({
   s,
@@ -40,7 +31,7 @@ function SuggestionCard({
   lists: ShoppingListSummary[]
   onDismiss: (s: Suggestion) => void
 }) {
-  const target = targetList(s, lists)
+  
   const hasDate = s.status !== 'unknown' && s.expected_date !== null
 
   return (
@@ -64,18 +55,8 @@ function SuggestionCard({
             {statusLabel(s)}
           </span>
         )}
-        {s.already_on_list && s.on_list_id !== null ? (
-          <Link to={`/lists/${s.on_list_id}`} className="flex min-h-11 items-center text-sm font-semibold text-brand">
-            On your list
-          </Link>
-        ) : target ? (
-          <Link
-            to={`/lists/${target.id}/add?q=${encodeURIComponent(s.product_name)}`}
-            className="flex min-h-11 min-w-16 items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-white"
-          >
-            Add
-          </Link>
-        ) : null}
+        <SuggestionAction s={s} lists={lists} />
+        
         <button
           type="button"
           onClick={() => onDismiss(s)}
@@ -170,10 +151,10 @@ export default function SuggestionsPage() {
   const myLists = lists.data ?? []
   const flow = useDismissFlow(myLists)
 
-  // "stale": the suggestions file is older than the server's limit
-  const staleDays = suggestions.data
-    ? Math.floor((openedAt - new Date(suggestions.data.generated_at).getTime()) / 86_400_000)
-    : 0
+// null unless the API says the file is stale (same rule as Home)
+const staleDays = suggestions.data ? staleDaysOf(suggestions.data, openedAt) : null
+    // ? Math.floor((openedAt - new Date(suggestions.data.generated_at).getTime()) / 86_400_000)
+    // : 0
 
   return (
     <main className="flex flex-col gap-5 px-5 pt-7">
@@ -194,7 +175,7 @@ export default function SuggestionsPage() {
         </p>
       )}
 
-      {suggestions.data?.stale && (
+      {staleDays !== null && (
         <div role="status" className="rounded-xl bg-[#fbefd5] px-3.5 py-2.5 text-[13px] leading-snug text-[#5c3b00]">
           Suggestions were last updated {staleDays} {staleDays === 1 ? 'day' : 'days'} ago and may be out of date.
         </div>

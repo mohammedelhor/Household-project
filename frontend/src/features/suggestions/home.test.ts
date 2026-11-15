@@ -13,6 +13,7 @@ import {
   homeView,
   isNeededNow,
   reasonLine,
+  staleDaysOf,
   strengthLine,
   targetList,
 } from './home'
@@ -108,9 +109,14 @@ describe('homeView: which of the six states', () => {
     expect(homeView({ isPending: true, error: null, data: undefined }, NOW).kind).toBe('loading')
   })
 
-  it('offline when the server cannot be reached or fails', () => {
+  it('offline (network) when the server cannot be reached', () => {
     const err = new ApiError(0, 'Cannot reach the server.')
-    expect(homeView({ isPending: false, error: err, data: undefined }, NOW).kind).toBe('offline')
+    expect(homeView({ isPending: false, error: err, data: undefined }, NOW)).toEqual({ kind: 'offline', reason: 'network' })
+  })
+
+  it('offline (server) when the server answered with an error: the wording must not say it did not answer', () => {
+    const err = new ApiError(500, 'boom')
+    expect(homeView({ isPending: false, error: err, data: undefined }, NOW)).toEqual({ kind: 'offline', reason: 'server' })
   })
 
   it('503 (no suggestions file yet) is the calm empty state, not an error', () => {
@@ -179,5 +185,20 @@ describe('targetList', () => {
   })
   it('is undefined when the person has no such list yet', () => {
     expect(targetList(make({ scope_type: 'household' }), [lists[0]])).toBeUndefined()
+  })
+})
+describe('staleDaysOf', () => {
+  const stale = (flag: boolean, daysOld: number) => ({
+    ...response([make({})]),
+    stale: flag,
+    generated_at: new Date(NOW - daysOld * DAY).toISOString(),
+  })
+
+  it('is null when the API says the file is fresh, however old the timestamp', () => {
+    expect(staleDaysOf(stale(false, 9), NOW)).toBeNull()
+  })
+
+  it('is the age in whole days when the API says it is stale', () => {
+    expect(staleDaysOf(stale(true, 5), NOW)).toBe(5)
   })
 })
