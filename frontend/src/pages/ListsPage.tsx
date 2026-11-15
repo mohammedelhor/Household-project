@@ -76,9 +76,17 @@ export default function ListsPage() {
       <section aria-label="Lists" className="flex flex-col gap-3">
         {lists.isPending && <p role="status" className="text-muted">Loading…</p>}
         {lists.isError && (
-          <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger">
-            {lists.error instanceof ApiError ? lists.error.message : 'Could not load your lists.'}
-          </p>
+          <div role="alert" className="flex flex-col items-start gap-2.5 rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger">
+            <span>{lists.error instanceof ApiError ? lists.error.message : 'Could not load your lists.'}</span>
+            <button
+              type="button"
+              onClick={() => void lists.refetch()}
+              disabled={lists.isFetching}
+              className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              {lists.isFetching ? 'Trying…' : 'Try again'}
+            </button>
+          </div>
         )}
         {lists.data?.map((list) => <ListCard key={list.id} list={list} />)}
         {lists.isSuccess && !hasPersonalList && <CreateListForm />}

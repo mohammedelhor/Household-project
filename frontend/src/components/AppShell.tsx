@@ -1,5 +1,6 @@
 /** الإطار حول الشاشات بعد تسجيل الدخول: الصفحة في الأعلى، وشريط التبويبات في الأسفل. */
 import { NavLink, Outlet } from 'react-router-dom'
+import { useOnline } from '../lib/useOnline'
 
 // min-w-16: خمسة تبويبات يجب أن تتسع في عرض الموبايل (390px) دون تزاحم
 const linkBase =
@@ -10,10 +11,18 @@ function tabClass({ isActive }: { isActive: boolean }): string {
 }
 
 export default function AppShell() {
+  const online = useOnline()
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col">
+      {/* Shown only while offline. Taps made now are kept and sent when the
+          connection returns, so the message says exactly that. */}
+      {!online && (
+        <div role="status" className="bg-[#fbefd5] px-5 py-2 text-center text-[13px] font-medium text-[#5c3b00] print:hidden">
+          You're offline. Changes will be saved when you're back online.
+        </div>
+      )}
       <div className="flex-1 pb-24">
-        <Outlet />
+      <Outlet />
       </div>
 
       {/* مثبّت في الأسفل وبعرض الصفحة نفسه */}

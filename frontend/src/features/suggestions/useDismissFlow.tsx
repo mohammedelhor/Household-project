@@ -51,9 +51,19 @@ export function useDismissFlow(lists: ShoppingListSummary[]): {
           message={toast.message}
           actionLabel={toast.undo ? 'Undo' : undefined}
           onAction={() => {
-            if (toast.undo) answer.mutate(toast.undo)
-            setToast(null)
-          }}
+            if (toast.undo) {
+            // If the undo fails the person must hear it: otherwise they believe
+           // the suggestion is back when it is not.
+           answer.mutate(toast.undo, {
+             onError: () =>
+               setToast({
+                 message: "Couldn't undo that. You can turn it back on from the Suggestions tab.",
+                 undo: null,
+              }),
+          })
+        }
+        setToast(null)
+      }}
           onClose={() => setToast(null)}
         />
       )}

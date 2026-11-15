@@ -19,6 +19,11 @@ interface AuthValue {
   user: CurrentUser | null
   /** صحيح ما دمنا لا نعرف بعد إن كان الـ token المحفوظ ما زال صالحاً */
   loading: boolean
+  /** true when we hold a token but could not ASK the server (network down or
+ *  server error). The person is not signed out: they just need to retry. */
+  connectionProblem: boolean
+  /** ask the server "who am I?" again */
+  retryConnection: () => void
   login: (email: string, password: string) => Promise<void>
   register: (email: string, password: string) => Promise<void>
   logout: () => void
@@ -45,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     enabled: token !== null, // بلا token لا أحد نبحث عنه
     retry: false,
   })
+  const refetchMe = me.refetch
 
   const login = useCallback(
     async (email: string, password: string) => {
@@ -74,11 +80,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user: token !== null ? (me.data ?? null) : null,
       loading: token !== null && me.isPending,
+      // A 401 clears the token (see the handler above), so while a token is
+      // still held, an error here can only be network / server trouble.
+      connectionProblem: token !== null && me.isError,
+      retryConnection: () => void refetchMe(),
       login,
       register,
       logout,
     }),
-    [token, me.data, me.isPending, login, register, logout],
+    [token, me.data, me.isPending, me.isError, refetchMe, login, register, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
