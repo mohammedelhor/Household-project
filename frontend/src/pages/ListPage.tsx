@@ -137,11 +137,24 @@ export default function ListPage() {
 
         {items.isPending && <p role="status" className="text-muted">Loading…</p>}
         {items.isError && (
-          <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger">
-            {items.error instanceof ApiError && items.error.status === 404
-              ? 'This list was not found.'
-              : 'Could not load this list.'}
-          </p>
+          <div role="alert" className="flex flex-col items-start gap-2.5 rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger">
+            <span>
+              {items.error instanceof ApiError && items.error.status === 404
+                ? 'This list was not found.'
+                : 'Could not load this list.'}
+            </span>
+            {/* "Not found" will not change by asking again: only offer retry otherwise */}
+            {!(items.error instanceof ApiError && items.error.status === 404) && (
+             <button
+               type="button"
+               onClick={() => void items.refetch()}
+               disabled={items.isFetching}
+               className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-white disabled:opacity-60"
+             >
+               {items.isFetching ? 'Trying…' : 'Try again'}
+             </button>
+            )}
+          </div>
         )}
         {actionError && (
           <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger">
@@ -196,14 +209,16 @@ export default function ListPage() {
             </p>
           </section>
         )}
-
-        <Link
-          to={`/lists/${listId}/add`}
-          className="fixed bottom-24 right-5 flex h-14 items-center gap-2 rounded-full bg-brand px-5 text-base font-semibold text-white shadow-lg"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          Add item
-        </Link>
+        {/* Hidden while the list failed to load: adding to a list we cannot read would be confusing */}
+        {!items.isError && (
+          <Link
+            to={`/lists/${listId}/add`}
+            className="fixed bottom-24 right-5 flex h-14 items-center gap-2 rounded-full bg-brand px-5 text-base font-semibold text-white shadow-lg"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            Add item
+          </Link>
+        )}
 
         {/* The item did not vanish: it moved to Purchased. One tap brings it back. */}
         {justBought !== null && (

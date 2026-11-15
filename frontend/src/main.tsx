@@ -3,12 +3,13 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.tsx'
+import { shouldRetry } from './api/retry.ts'
 import { AuthProvider } from './features/auth/AuthContext'
 import './index.css'
 
 // ذاكرة واحدة لكل بيانات الخادم. الترتيب من الخارج: الذاكرة > التوجيه > من سجّل الدخول > الشاشات.
-const queryClient = new QueryClient()
-
+// `retry`: one quick retry for network/server hiccups, none for 4xx (api/retry.ts).
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetry } } })
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
