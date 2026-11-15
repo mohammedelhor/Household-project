@@ -212,9 +212,12 @@ export default function ListPage() {
                   item={item}
                   onToggle={() => {
                     flushPendingDelete()
-                    setStatus.mutate(
-                      { itemId: item.id, status: 'purchased' },
-                      { onSuccess: () => setJustBought({ itemId: item.id, name: item.product_name }) },
+                    // The list already moved (optimistic), so offer Undo at once;
+                   // if the server refuses, the list is restored and the message goes.
+                   setJustBought({ itemId: item.id, name: item.product_name })
+                   setStatus.mutate(
+                     { itemId: item.id, status: 'purchased' },
+                     { onError: () => setJustBought(null) },
                     )
                   }}
                   onDelete={() => startDelete(item)}
