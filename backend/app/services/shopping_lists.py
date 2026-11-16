@@ -261,6 +261,14 @@ def update_item_status(
             ShoppingListItem.archived_at.is_(None),
             ShoppingList.archived_at.is_(None),
         )
+        # LOCK THE ROW. Without this, two requests for the same item that
+        # arrive in the same few milliseconds (a slow connection plus
+        # repeated taps) both read the OLD status, both decide "something
+        # changed" and both write an event: four 'purchased' events for one
+        # purchase. With the lock the second request waits, then re-reads
+        # the NEW status and correctly records nothing. (SQLite, used by
+        # some unit tests, ignores FOR UPDATE; PostgreSQL honours it.)
+        .with_for_update(of=ShoppingListItem)
     )
 
     if item is None:
@@ -298,6 +306,14 @@ def archive_shopping_list_item(
             ShoppingListItem.archived_at.is_(None),
             ShoppingList.archived_at.is_(None),
         )
+        # LOCK THE ROW. Without this, two requests for the same item that
+        # arrive in the same few milliseconds (a slow connection plus
+        # repeated taps) both read the OLD status, both decide "something
+        # changed" and both write an event: four 'purchased' events for one
+        # purchase. With the lock the second request waits, then re-reads
+        # the NEW status and correctly records nothing. (SQLite, used by
+        # some unit tests, ignores FOR UPDATE; PostgreSQL honours it.)
+        .with_for_update(of=ShoppingListItem)
     )
 
     if item is None:
