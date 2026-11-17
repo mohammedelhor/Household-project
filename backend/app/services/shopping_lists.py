@@ -335,18 +335,46 @@ def archive_shopping_list(
 ) -> ShoppingList:
     """Archive a list and its active items without deleting records."""
 
-    shopping_list = get_shopping_list(db, list_id)
-    archived_at = _now()
+    # LOCK FIRST, THEN DECIDE. The list row is locked so a second "delete
+    # list" request waits and then finds the list already archived (404)
+    # instead of writing a second 'archived' event for every item. The active
+    # items are locked too, so a tap on "purchased" that arrives while the
+    # list is being archived waits as well and is then refused, instead of
+    # recording a 'purchased' AFTER the 'archived' (the pipeline rejects such
+    # a history). Order is always list -> items; the single-item paths lock
+    # only one item, so no two requests can wait on each other.
+    shopping_list = db.scalar(
+        select(ShoppingList)
+        .where(
+            ShoppingList.id == list_id,
+            ShoppingList.archived_at.is_(None),
+        )
+        .with_for_update()
+    )
+    if shopping_list is None:
+        raise ShoppingListNotFoundError(
+            f"Active shopping list {list_id} was not found."
+        )
 
+    active_items = db.scalars(
+        select(ShoppingListItem)
+        .where(
+            ShoppingListItem.list_id == list_id,
+            ShoppingListItem.archived_at.is_(None),
+        )
+        .with_for_update()
+    ).all()
+
+    archived_at = _now()
     shopping_list.archived_at = archived_at
 
-    for item in shopping_list.items:
-        if item.archived_at is None:
-           item.archived_at = archived_at
-           # Same timestamp for the item and its event.
-           _record_event(
-                db, item, "archived", actor_user_id,
-                occurred_at=archived_at,
-            )
+    for item in active_items:
+        item.archived_at = archived_at
+        # Same timestamp for the item and its event.
+        _record_event(
+            db, item, "archived", actor_user_id,
+            occurred_at=archived_at,
+        )
+
     db.flush()
     return shopping_list

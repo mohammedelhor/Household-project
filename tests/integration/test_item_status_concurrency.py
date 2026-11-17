@@ -27,8 +27,10 @@ from backend.app.db.event_admin import allow_event_correction
 from backend.app.db.models import ItemEvent, ShoppingList, ShoppingListItem, User
 from backend.app.services.shopping_lists import (
     ShoppingListItemNotFoundError,
+    ShoppingListNotFoundError,
     add_shopping_list_item,
     archive_shopping_list_item,
+    archive_shopping_list,
     create_shopping_list,
     update_item_status,
 )
@@ -113,4 +115,31 @@ def test_two_simultaneous_archives_record_exactly_one_event(test_engine, committ
     # The loser re-reads after the lock is released, finds the item already
     # archived and is told so (the API turns this into a 404).
     assert isinstance(error, ShoppingListItemNotFoundError)
+    assert _count_events(test_engine, ids["item"], "archived") == 1
+@pytest.mark.integration
+def test_two_simultaneous_list_archives_record_one_event_per_item(test_engine, committed_item):
+    ids = committed_item
+    error = _run_while_other_holds_the_lock(
+        test_engine,
+        lambda db: archive_shopping_list(db, ids["list"], actor_user_id=ids["user"]),
+        lambda db: archive_shopping_list(db, ids["list"], actor_user_id=ids["user"]),
+    )
+
+    # The loser re-reads after the lock is released: the list is already archived.
+    assert isinstance(error, ShoppingListNotFoundError)
+    assert _count_events(test_engine, ids["item"], "archived") == 1
+
+
+@pytest.mark.integration
+def test_a_purchase_arriving_while_the_list_is_archived_is_refused(test_engine, committed_item):
+    ids = committed_item
+    error = _run_while_other_holds_the_lock(
+        test_engine,
+        lambda db: archive_shopping_list(db, ids["list"], actor_user_id=ids["user"]),
+        lambda db: update_item_status(db, ids["item"], "purchased", actor_user_id=ids["user"]),
+    )
+
+    # No 'purchased' event may follow the 'archived' one.
+    assert isinstance(error, ShoppingListItemNotFoundError)
+    assert _count_events(test_engine, ids["item"], "purchased") == 0
     assert _count_events(test_engine, ids["item"], "archived") == 1
