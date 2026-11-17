@@ -36,3 +36,76 @@ def allow_event_correction(session: Session) -> None:
     """
     if session.get_bind().dialect.name == "postgresql":
         session.execute(text("SELECT set_config(:flag, 'on', true)"), {"flag": FLAG})
+
+
+# ---------------------------------------------------------------------------
+# Finding events that changed nothing (a reviewed, manual correction)
+# ---------------------------------------------------------------------------
+#
+# Before the row lock in services/shopping_lists.py, several identical requests
+# that arrived within milliseconds each wrote an event (4 'purchased' for one
+# purchase). The data-quality gate then quarantines the WHOLE item, so its real
+# purchases are lost to the suggestions too. These helpers find the surplus
+# events so a person can review them and, only then, delete them.
+#
+# The rules are the same ones data_engineering/transform.py::evaluate_item
+# applies, so "redundant" here means exactly "the pipeline would reject the
+# history because of this event". Order is (occurred_at, id), like the pipeline.
+
+
+def find_redundant_events(events) -> tuple[list[int], list[int]]:
+    """Return (ids to delete, items left alone because they need a human).
+
+    `events` are rows of (id, item_id, event_type, occurred_at).
+
+    An event is redundant when it changes nothing about the item:
+      'purchased' while already purchased, 'reverted' while not purchased,
+      'archived' after 'archived'.
+    An item is touched ONLY if removing those events leaves a history the
+    pipeline accepts. Anything stranger (history not starting with 'added',
+    a second 'added', any event after 'archived' other than another
+    'archived') is reported and left exactly as it is: a reviewed correction
+    must never guess.
+    """
+    by_item: dict[int, list] = {}
+    for event in events:
+        by_item.setdefault(event[1], []).append(event)
+
+    to_delete: list[int] = []
+    needs_a_human: list[int] = []
+
+    for item_id, item_events in sorted(by_item.items()):
+        item_events.sort(key=lambda e: (e[3], e[0]))        # time, then id
+
+        bought = archived = False
+        redundant: list[int] = []
+        clear = item_events[0][2] == "added"                  # must start with 'added'
+
+        for position, (event_id, _item, kind, _when) in enumerate(item_events):
+            if position == 0:
+                continue
+            if archived:
+                if kind == "archived":
+                    redundant.append(event_id)
+                else:
+                    clear = False                             # something after the end
+                continue
+            if kind == "added":
+                clear = False                                 # a second 'added'
+            elif kind == "purchased":
+                if bought:
+                    redundant.append(event_id)
+                bought = True
+            elif kind == "reverted":
+                if not bought:
+                    redundant.append(event_id)
+                bought = False
+            elif kind == "archived":
+                archived = True
+
+        if not clear:
+            needs_a_human.append(item_id)
+        else:
+            to_delete.extend(redundant)
+
+    return sorted(to_delete), needs_a_human
