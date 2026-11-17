@@ -39,7 +39,7 @@ export default function AddItemPage() {
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
     setError(null)
-    if (chosen === null) return
+    if (chosen === null || addItem.isPending) return // Enter pressed twice must add once
     try {
       await addItem.mutateAsync({
         product_id: chosen.id,
