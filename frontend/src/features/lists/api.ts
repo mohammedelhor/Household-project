@@ -1,6 +1,6 @@
 /** نداءات الخادم الخاصة بقوائم التسوق، كـ hooks من React Query. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api } from '../../api/client'
+import { api, ApiError } from '../../api/client'
 import { appendItem, withStatus } from './optimistic'
 import type {
   ShoppingListItem,
@@ -44,7 +44,14 @@ export function useListItems(listId: number) {
 /** علّم العنصر مشترى / مطلوباً من جديد. المشتريات هي ما تغذّي الاقتراحات. */
 export function useSetItemStatus(listId: number) {
   const queryClient = useQueryClient()
-  return useMutation({
+    return useMutation({
+    // ONE AT A TIME per list. Taps are answered on screen at once (onMutate runs
+    // immediately), but the requests to the server wait in line and are sent in
+    // the order of the taps. Without this, "purchased" then a quick "undo" were
+    // sent together and the server could handle them in the opposite order,
+    // leaving the item in a state the person never chose. The same queue also
+    // keeps the order when taps were made offline and are sent on reconnect.
+    scope: { id: `list-${listId}-item-status` },
     mutationFn: (v: { itemId: number; status: 'needed' | 'purchased' }) =>
       api.patch<ShoppingListItem>(`/api/v1/shopping-list-items/${v.itemId}/status`, {
         status: v.status,
@@ -73,8 +80,16 @@ export function useSetItemStatus(listId: number) {
 export function useDeleteItem(listId: number) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (itemId: number) =>
-      api.delete<void>(`/api/v1/shopping-list-items/${itemId}`),
+    mutationFn: async (itemId: number) => {
+      try {
+        await api.delete<void>(`/api/v1/shopping-list-items/${itemId}`)
+      } catch (e) {
+        // 404 = the item is already gone (a repeated or late request). That is
+        // exactly what the person asked for, so it is a success, not an error.
+        if (!(e instanceof ApiError && e.status === 404)) throw e
+      }
+    },
+      // api.delete<void>(`/api/v1/shopping-list-items/${itemId}`),
   // `void`: refresh in the background, never make the mutation wait for it
   onSuccess: () => {
     void queryClient.invalidateQueries({ queryKey: itemsKey(listId) })
