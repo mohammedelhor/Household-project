@@ -1,16 +1,17 @@
 /**
- * الأسرة: من يعيش معك وماذا يستطيع كل واحد.
+ * Household: who lives with you, and what each person may do.
  *
- * الـ API يفرض كل صلاحية؛ هذه الشاشة فقط تُخفي الأزرار التي لا يستطيعها المستخدم
- * (تقرأ my_role من الـ API ولا تحسبه بنفسها):
- *   member: يعرض ويغادر
- *   admin : وأيضاً يضيف أعضاء ويزيل الأعضاء العاديين
- *   owner : وأيضاً يغيّر الأدوار وينقل الملكية
+ * The API enforces every permission; this screen only HIDES the buttons a
+ * person cannot use (it reads `my_role` from the API instead of working it out):
+ *   member: view, leave
+ *   admin : also add members, remove plain members
+ *   owner : also change roles, transfer ownership
  */
 import { useState, type FormEvent } from 'react'
-import { ApiError } from '../api/client'
-import type { HouseholdMember, Role } from '../api/types'
+import type { HouseholdMember } from '../api/types'
 import { useAuth } from '../features/auth/AuthContext'
+import { errorText } from '../i18n/errors'
+import { useLocale } from '../i18n/LocaleProvider'
 import {
   useAddMember,
   useChangeRole,
@@ -21,23 +22,25 @@ import {
   useTransferOwnership,
 } from '../features/household/api'
 
-const ROLE_LABEL: Record<Role, string> = { owner: 'Owner', admin: 'Admin', member: 'Member' }
-
-function message(e: unknown): string {
-  return e instanceof ApiError ? e.message : 'Something went wrong.'
+/** Wrap an e-mail in invisible left-to-right marks so it keeps its shape inside
+ *  Arabic text in a plain browser dialog (window.confirm cannot style anything). */
+function isolate(text: string): string {
+  return `\u2066${text}\u2069`
 }
 
 function ErrorBox({ error }: { error: unknown }) {
+  const { t, locale } = useLocale()
   if (!error) return null
   return (
     <div role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger">
-      {message(error)}
+      {errorText(error, t, locale)}
     </div>
   )
 }
 
-/** لا أسرة بعد: اعرض إنشاء واحدة. */
+/** No household yet: offer to create one. */
 function CreateHousehold() {
+  const { t } = useLocale()
   const create = useCreateHousehold()
   const [name, setName] = useState('')
 
@@ -49,15 +52,14 @@ function CreateHousehold() {
   return (
     <main className="flex flex-col gap-6 px-5 pt-10">
       <div className="flex flex-col gap-3">
-        <h1 className="text-2xl font-bold leading-tight tracking-tight">Shop together</h1>
+        <h1 className="text-2xl font-bold leading-tight tracking-tight">{t.household.shopTogether}</h1>
         <p className="text-[15px] leading-relaxed text-muted">
-          Create a household to share one list with the people you live with. Your personal list
-          stays yours.
+          {t.household.createIntro}
         </p>
       </div>
       <form onSubmit={onSubmit} className="flex flex-col gap-3.5">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="hname" className="text-sm font-medium">Household name</label>
+          <label htmlFor="hname" className="text-sm font-medium">{t.household.name}</label>
           <input
             id="hname"
             required
@@ -73,23 +75,23 @@ function CreateHousehold() {
           disabled={create.isPending}
           className="h-13 rounded-2xl bg-brand text-base font-semibold text-white disabled:opacity-60"
         >
-          {create.isPending ? 'Creating…' : 'Create household'}
+          {create.isPending ? t.common.creating : t.household.create}
         </button>
       </form>
       <p className="rounded-2xl border border-line bg-card p-4 text-[13px] leading-relaxed text-[#455249]">
-        Someone else already has a household? Ask them to add your e-mail from their Household
-        screen. You will appear in their member list and your lists will update.
+        {t.household.someoneElse}
       </p>
     </main>
   )
 }
 
 export default function HouseholdPage() {
+  const { t } = useLocale()
   const { user } = useAuth()
   const household = useMyHousehold()
 
   if (household.isPending) {
-    return <p role="status" className="p-6 text-muted">Loading…</p>
+    return <p role="status" className="p-6 text-muted">{t.common.loading}</p>
   }
   if (household.isError) return <main className="p-6"><ErrorBox error={household.error} /></main>
   if (household.data === null) return <CreateHousehold />
@@ -104,6 +106,7 @@ function HouseholdView({
   household: NonNullable<ReturnType<typeof useMyHousehold>['data']>
   myEmail: string
 }) {
+  const { t } = useLocale()
   const id = household.id
   const myRole = household.my_role
   const canManage = myRole === 'owner' || myRole === 'admin'
@@ -116,7 +119,7 @@ function HouseholdView({
 
   const [email, setEmail] = useState('')
   const [requested, setRequested] = useState(false)
-  const [openId, setOpenId] = useState<number | null>(null) // العضو الذي فُتحت إجراءاته
+  const [openId, setOpenId] = useState<number | null>(null) // member whose actions are open
 
   const actionError =
     addMember.error ?? removeMember.error ?? leave.error ?? changeRole.error ?? transfer.error
@@ -132,7 +135,7 @@ function HouseholdView({
     })
   }
 
-  /** ماذا أستطيع أن أفعل بهذا العضو؟ (الـ API يتحقق مرة أخرى؛ هذا فقط يُخفي الأزرار) */
+  /** What may I do to THIS member? (the API checks again; this only hides buttons) */
   function actionsFor(m: HouseholdMember) {
     if (m.email === myEmail || m.role === 'owner') return null
     if (myRole === 'owner') return 'owner' as const
@@ -148,12 +151,12 @@ function HouseholdView({
     <main className="flex flex-col gap-6 px-5 pt-7">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold tracking-tight">{household.name}</h1>
-        <span className="text-sm text-muted">You are {myRole === 'admin' ? 'an' : 'a'} {myRole}</span>
+        <span className="text-sm text-muted">{t.household.youAre(t.household.roles[myRole])}</span>
       </header>
 
-      <section aria-label="Members" className="flex flex-col gap-2">
+      <section aria-label={t.household.members} className="flex flex-col gap-2">
         <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">
-          Members · {household.members.length}
+          {t.list.withCount(t.household.members, household.members.length)}
         </h2>
         <ul className="rounded-2xl border border-line bg-card">
           {household.members.map((m) => {
@@ -169,18 +172,19 @@ function HouseholdView({
                     {m.email.slice(0, 2).toUpperCase()}
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[15px] font-semibold">{m.email}</span>
-                    {m.email === myEmail && <span className="text-[13px] text-muted">That's you</span>}
+                    {/* an e-mail is always left-to-right, even inside an Arabic screen */}
+                    <span dir="ltr" className="truncate text-start text-[15px] font-semibold">{m.email}</span>
+                    {m.email === myEmail && <span className="text-[13px] text-muted">{t.household.thatsYou}</span>}
                   </div>
                   <span className="rounded-full bg-[#ecEae3] px-2.5 py-1 text-xs font-semibold text-[#455249]">
-                    {ROLE_LABEL[m.role]}
+                    {t.household.roles[m.role]}
                   </span>
                   {level !== null && (
                     <button
                       type="button"
                       onClick={() => setOpenId(open ? null : m.user_id)}
                       aria-expanded={open}
-                      aria-label={`Manage ${m.email}`}
+                      aria-label={t.household.manage(m.email)}
                       className="flex h-11 w-11 items-center justify-center text-muted"
                     >
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="12" cy="19" r="1.8" /></svg>
@@ -194,39 +198,39 @@ function HouseholdView({
                       <>
                         <button
                           type="button"
-                          className="min-h-11 text-left text-[15px] font-medium"
+                          className="min-h-11 text-start text-[15px] font-medium"
                           onClick={() => {
                             changeRole.mutate({ userId: m.user_id, role: m.role === 'admin' ? 'member' : 'admin' })
                             setOpenId(null)
                           }}
                         >
-                          {m.role === 'admin' ? 'Make plain member' : 'Make admin'}
+                          {m.role === 'admin' ? t.household.makeMember : t.household.makeAdmin}
                         </button>
                         <button
                           type="button"
-                          className="min-h-11 text-left text-[15px] font-medium"
+                          className="min-h-11 text-start text-[15px] font-medium"
                           onClick={() =>
                             confirmThen(
-                              `Make ${m.email} the owner? You will become an admin.`,
+                              t.household.confirmTransfer(isolate(m.email)),
                               () => { transfer.mutate(m.user_id); setOpenId(null) },
                             )
                           }
                         >
-                          Transfer ownership…
+                          {t.household.transfer}
                         </button>
                       </>
                     )}
                     <button
                       type="button"
-                      className="min-h-11 text-left text-[15px] font-medium text-danger"
+                      className="min-h-11 text-start text-[15px] font-medium text-danger"
                       onClick={() =>
-                        confirmThen(`Remove ${m.email} from the household?`, () => {
+                        confirmThen(t.household.confirmRemove(isolate(m.email)), () => {
                           removeMember.mutate(m.user_id)
                           setOpenId(null)
                         })
                       }
                     >
-                      Remove from household
+                      {t.household.removeFrom}
                     </button>
                   </div>
                 )}
@@ -237,16 +241,17 @@ function HouseholdView({
       </section>
 
       {canManage && (
-        <section aria-label="Add a member" className="flex flex-col gap-2">
-          <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">Add a member</h2>
+        <section aria-label={t.household.addMember} className="flex flex-col gap-2">
+          <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">{t.household.addMember}</h2>
           <form onSubmit={onAdd} className="flex gap-2">
             <div className="flex-1">
-              <label htmlFor="invite" className="sr-only">E-mail of a registered account</label>
+              <label htmlFor="invite" className="sr-only">{t.household.inviteLabel}</label>
               <input
                 id="invite"
                 type="email"
+                dir="ltr"
                 required
-                placeholder="their@email.com"
+                placeholder="name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="h-12 w-full rounded-xl border border-field bg-card px-3.5 text-base"
@@ -257,15 +262,14 @@ function HouseholdView({
               disabled={addMember.isPending}
               className="h-12 rounded-xl bg-brand px-5 text-[15px] font-semibold text-white disabled:opacity-60"
             >
-              Add
+              {t.household.add}
             </button>
           </form>
-          {/* رسالة واحدة أياً كانت النتيجة: الـ API لا يكشف إن كان للبريد حساب.
-              قائمة الأعضاء أعلاه هي الحقيقة الوحيدة. */}
+          {/* ONE message whatever happened: the API never reveals whether the
+              e-mail has an account. The member list above is the only truth. */}
           {requested && (
             <div role="status" className="rounded-lg bg-brand-soft px-3 py-2.5 text-[13px] leading-snug text-[#33453b]">
-              Request sent. If this e-mail belongs to a registered account that isn't already in a
-              household, they'll appear in the list above.
+              {t.household.requestSent}
             </div>
           )}
         </section>
@@ -276,16 +280,15 @@ function HouseholdView({
       <section className="flex flex-col gap-1 border-t border-line pt-2">
         <button
           type="button"
-          className="min-h-12 text-left text-[15px] font-medium text-danger"
+          className="min-h-12 text-start text-[15px] font-medium text-danger"
           onClick={() =>
-            confirmThen('Leave this household?', () => leave.mutate())
+            confirmThen(t.household.confirmLeave, () => leave.mutate())
           }
         >
-          Leave household
+          {t.household.leave}
         </button>
         <span className="text-xs leading-snug text-muted">
-          As owner, transfer ownership before leaving. If you are the last member, leaving archives
-          the household.
+          {t.household.leaveHint}
         </span>
       </section>
     </main>

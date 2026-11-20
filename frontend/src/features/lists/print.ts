@@ -7,6 +7,9 @@
  * marked purchased are left out: they are not needed at the market.
  */
 import type { ShoppingListItem } from '../../api/types'
+import { categoryLabel, unitLabel } from '../../i18n/errors'
+import { intlLocale, type Locale } from '../../i18n/locale'
+import { MESSAGES, type Messages } from '../../i18n/messages'
 
 /** "2.000" -> "2", "1.500" -> "1.5": show quantities the way people write them. */
 export function formatQuantity(q: string): string {
@@ -34,6 +37,7 @@ function byName(a: PrintLine, b: PrintLine): number {
   return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
 }
 
+
 /**
  * The printed list, grouped by aisle.
  *
@@ -42,7 +46,11 @@ function byName(a: PrintLine, b: PrintLine): number {
  * "Other" always last; items inside a category are A to Z. Only items still
  * needed are included.
  */
-export function groupedLines(items: ShoppingListItem[]): PrintGroup[] {
+export function groupedLines(
+  items: ShoppingListItem[],
+  t: Messages = MESSAGES.en,
+  locale: Locale = 'en',
+): PrintGroup[] {
   const groups = new Map<string, PrintLine[]>()
   for (const item of items) {
     if (item.status !== 'needed') continue
@@ -50,17 +58,25 @@ export function groupedLines(items: ShoppingListItem[]): PrintGroup[] {
     const line: PrintLine = {
       id: item.id,
       name: item.product_name,
-      amount: `${formatQuantity(item.quantity)} ${item.unit}`,
+      amount: `${formatQuantity(item.quantity)} ${unitLabel(item.unit, t)}`,
     }
     groups.set(key, [...(groups.get(key) ?? []), line])
   }
+  // The stored (English) key decides "Other goes last"; the SHOWN name (in the
+  // person's language) decides the A-Z order, so Arabic aisles sort as Arabic.
+  const tag = intlLocale(locale)
   return [...groups.entries()]
-    .map(([category, lines]) => ({ category, lines: [...lines].sort(byName) }))
+    .map(([key, lines]) => ({
+      key,
+      category: key === OTHER_CATEGORY ? t.categories.other : categoryLabel(key, t),
+      lines: [...lines].sort(byName),
+    }))
     .sort((a, b) => {
-      if (a.category === OTHER_CATEGORY) return 1
-      if (b.category === OTHER_CATEGORY) return -1
-      return a.category.localeCompare(b.category, undefined, { sensitivity: 'base' })
+      if (a.key === OTHER_CATEGORY) return 1
+      if (b.key === OTHER_CATEGORY) return -1
+      return a.category.localeCompare(b.category, tag, { sensitivity: 'base' })
     })
+    .map(({ category, lines }) => ({ category, lines }))
 }
 
 /** Number of lines across all groups. */
@@ -85,8 +101,8 @@ export function shareText(listName: string, dateText: string, groups: PrintGroup
 }
 
 /** The date at the top of the paper, for example "Friday 13 November 2026". */
-export function printDate(d: Date): string {
-  return d.toLocaleDateString('en-GB', {
+export function printDate(d: Date, locale: Locale = 'en'): string {
+  return d.toLocaleDateString(intlLocale(locale), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

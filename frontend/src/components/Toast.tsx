@@ -37,7 +37,7 @@ export default function Toast({
   return (
     <div
       role="status"
-      className={`fixed inset-x-4 z-30 mx-auto flex min-h-13 max-w-sm items-center gap-2 rounded-xl bg-ink py-1.5 pl-4 pr-1.5 text-sm leading-snug text-white shadow-lg ${raised ? 'bottom-42' : 'bottom-24'}`}
+      className={`fixed inset-x-4 z-30 mx-auto flex min-h-13 max-w-sm items-center gap-2 rounded-xl bg-ink py-1.5 ps-4 pe-1.5 text-sm leading-snug text-white shadow-lg ${raised ? 'bottom-42' : 'bottom-24'}`}
     >
       <span className="flex-1">{message}</span>
       {actionLabel && onAction && (

@@ -10,29 +10,40 @@
  *   409 = (delete only) you own a household that still has other members.
  */
 import { ApiError } from '../../api/client'
+import { errorText } from '../../i18n/errors'
+import type { Locale } from '../../i18n/locale'
+import { MESSAGES, type Messages } from '../../i18n/messages'
 
 export type AccountAction = 'change-password' | 'delete-account'
 
-export function accountErrorMessage(action: AccountAction, error: unknown): string {
-  if (!(error instanceof ApiError)) return 'Something went wrong.'
+export function accountErrorMessage(
+  action: AccountAction,
+  error: unknown,
+  t: Messages = MESSAGES.en,
+  locale: Locale = 'en',
+): string {
+  if (!(error instanceof ApiError)) return t.common.somethingWrong
 
   if (error.status === 403) {
-    return action === 'change-password'
-      ? 'Your current password is not correct.'
-      : 'That password is not correct. Your account was not deleted.'
+    return action === 'change-password' ? t.account.wrongCurrent : t.account.wrongDeleteConfirm
   }
   if (error.status === 409 && action === 'delete-account') {
-    return 'You own a household that still has other members. Open Household and transfer ownership first, then try again.'
+    return t.account.ownsHousehold
   }
-  // 422 (for example "new password must be different") and network errors
-  // already carry a readable message from the API client.
-  return error.message
+  // 422 and network errors: English keeps the API's own sentence, Arabic
+  // gets one chosen by status (see i18n/errors.ts).
+  return errorText(error, t, locale)
 }
 
 /** Client-side check BEFORE calling the API, so the common slip is instant. */
-export function newPasswordProblem(current: string, next: string, again: string): string | null {
-  if (next.length < 12) return 'The new password needs at least 12 characters.'
-  if (next === current) return 'The new password must be different from the current one.'
-  if (next !== again) return 'The two new passwords do not match.'
+export function newPasswordProblem(
+  current: string,
+  next: string,
+  again: string,
+  t: Messages = MESSAGES.en,
+): string | null {
+  if (next.length < 12) return t.account.tooShort
+  if (next === current) return t.account.mustDiffer
+  if (next !== again) return t.account.mismatch
   return null
 }

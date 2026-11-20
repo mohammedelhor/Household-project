@@ -3,12 +3,14 @@
  * Its choices and wording come from features/suggestions/feedback.ts.
  *
  * Accessibility: it is a modal dialog (role="dialog" aria-modal), the first
- * choice takes focus when it opens, Escape and a tap on the dim background
- * close it, and every button is at least 44 px tall.
+ * choice takes focus when it opens, Tab stays inside it (lib/focusTrap.ts) and
+ * focus returns to where it was when it closes, Escape and a tap on the dim
+ * background close it, and every button is at least 44 px tall.
  */
 import { useEffect, useRef } from 'react'
-import { ApiError } from '../api/client'
 import type { FeedbackAction, ShoppingListSummary, Suggestion } from '../api/types'
+import { errorText } from '../i18n/errors'
+import { useLocale } from '../i18n/LocaleProvider'
 import { useFocusTrap } from '../lib/focusTrap'
 import { feedbackOptions, feedbackRequest } from '../features/suggestions/feedback'
 import { useAnswerSuggestion } from '../features/suggestions/feedbackApi'
@@ -25,10 +27,11 @@ export default function NotNeededSheet({
   /** called once the server accepted the answer */
   onAnswered: (action: FeedbackAction) => void
 }) {
+  const { t, locale } = useLocale()
   const answer = useAnswerSuggestion()
   const dialogRef = useRef<HTMLDivElement>(null)
   useFocusTrap(dialogRef)
-  const options = feedbackOptions(suggestion, lists)
+  const options = feedbackOptions(suggestion, lists, t)
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -56,10 +59,10 @@ export default function NotNeededSheet({
       >
         <div className="mb-1.5 h-1 w-10 self-center rounded-full bg-field" aria-hidden="true" />
         <h2 id="not-needed-title" className="text-lg font-bold">
-          {suggestion.product_name}: why not needed?
+          {t.feedback.title(suggestion.product_name)}
         </h2>
         <p className="mb-1 text-[13px] leading-snug text-muted">
-          Your answer helps us suggest better next time.
+          {t.feedback.intro}
         </p>
 
         {options.map((option, index) => (
@@ -69,7 +72,7 @@ export default function NotNeededSheet({
             autoFocus={index === 0}
             disabled={answer.isPending}
             onClick={() => choose(option.action)}
-            className="flex min-h-15 flex-col items-start gap-0.5 rounded-xl border border-line bg-card px-3.5 py-2.5 text-left disabled:opacity-60"
+            className="flex min-h-15 flex-col items-start gap-0.5 rounded-xl border border-line bg-card px-3.5 py-2.5 text-start disabled:opacity-60"
           >
             <span className={`text-[15px] font-semibold ${option.danger ? 'text-danger' : ''}`}>
               {option.title}
@@ -80,7 +83,7 @@ export default function NotNeededSheet({
 
         {answer.isError && (
           <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger">
-            {answer.error instanceof ApiError ? answer.error.message : 'Something went wrong. Try again.'}
+            {errorText(answer.error, t, locale)}
           </p>
         )}
 
@@ -89,7 +92,7 @@ export default function NotNeededSheet({
           onClick={onClose}
           className="mt-1 min-h-12 rounded-xl border border-line bg-card text-[15px] font-semibold"
         >
-          Cancel
+          {t.common.cancel}
         </button>
       </div>
     </>

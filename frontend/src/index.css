@@ -1,3 +1,17 @@
+/* Fonts, served from our own files (installed with npm): no request to Google,
+   they work offline, and the app does not depend on a third party being up.
+   Inter draws Latin letters and digits; Noto Sans Arabic draws Arabic. Only the
+   scripts and weights we use are loaded (400 text, 500 labels, 600/700 titles). */
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/inter/latin-700.css";
+@import "@fontsource/noto-sans-arabic/arabic-400.css";
+@import "@fontsource/noto-sans-arabic/arabic-500.css";
+@import "@fontsource/noto-sans-arabic/arabic-600.css";
+@import "@fontsource/noto-sans-arabic/arabic-700.css";
+
+/* Tailwind itself. */
 @import "tailwindcss";
 
 /* ألوان التصميم مكتوبة مرة واحدة. كل --color-x يصبح bg-x و text-x و border-x */
@@ -13,7 +27,9 @@
   --color-brand-soft: #e8f0ea;
   --color-danger: #8f2d18;
   --color-danger-soft: #fbe6e0;
-  --font-sans: "Inter", system-ui, sans-serif;
+  /* The browser uses the first font that HAS the character: Arabic letters are
+  not in Inter, so they fall through to Noto Sans Arabic, per character. */
+  --font-sans: "Inter", "Noto Sans Arabic", system-ui, sans-serif;
 }
 
 /* القواعد العامة الوحيدة في المشروع. كل شيء آخر يُكتب على العنصر نفسه
