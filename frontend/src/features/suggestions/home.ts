@@ -13,6 +13,8 @@
  */
 import { ApiError } from '../../api/client'
 import type { ShoppingListSummary, Suggestion, SuggestionsResponse } from '../../api/types'
+import { intlLocale, type Locale } from '../../i18n/locale'
+import { MESSAGES, type Messages } from '../../i18n/messages'
 import { historyHint } from './format'
 
 const DAY_MS = 86_400_000
@@ -27,9 +29,9 @@ export const MAX_UPCOMING = 3
 
 /** "2026-11-12" -> "12 Nov". Parsed as a LOCAL date on purpose: `new Date("2026-11-12")`
  *  is read as UTC midnight and can show the previous day in some time zones. */
-export function formatDay(isoDate: string): string {
+export function formatDay(isoDate: string, locale: Locale = 'en'): string {
   const [y, m, d] = isoDate.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  return new Date(y, m - 1, d).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'short' })
 }
 
 /** Whole days between a "YYYY-MM-DD" day and `now` (>= 0). Math.round absorbs
@@ -42,11 +44,9 @@ export function daysSinceDay(isoDate: string, now: number): number {
   return Math.max(0, Math.round((todayStart - then) / DAY_MS))
 }
 
-/** "today" | "yesterday" | "N days ago" */
-export function agoLabel(days: number): string {
-  if (days <= 0) return 'today'
-  if (days === 1) return 'yesterday'
-  return `${days} days ago`
+/** "today" | "yesterday" | "N days ago" (worded by the current language) */
+export function agoLabel(days: number, t: Messages = MESSAGES.en): string {
+  return t.count.ago(days)
 }
 
 /** How many whole days ago the suggestions file was built. */
@@ -109,7 +109,8 @@ export type HomeView =
   | { kind: 'empty' }
   /** there are suggestions, but none has enough history to give a date */
   | { kind: 'learning'; groups: HomeGroups; staleDays: number | null }
-  | { kind: 'ready'; groups: HomeGroups; staleDays: number | null; updated: string }
+  /** `updatedDays`: how many days ago the file was built (the screen words it in the current language) */
+  | { kind: 'ready'; groups: HomeGroups; staleDays: number | null; updatedDays: number }
 
 interface HomeInput {
   isPending: boolean
@@ -146,7 +147,7 @@ export function homeView(input: HomeInput, now: number): HomeView {
   if (groups.needed.length === 0 && groups.upcoming.length === 0 && groups.learning.length === data.suggestions.length) {
     return { kind: 'learning', groups, staleDays }
   }
-  return { kind: 'ready', groups, staleDays, updated: agoLabel(age) }
+  return { kind: 'ready', groups, staleDays, updatedDays: age }
 }
 
 // ---------------------------------------------------------------------------
@@ -154,18 +155,23 @@ export function homeView(input: HomeInput, now: number): HomeView {
 // ---------------------------------------------------------------------------
 
 /** The sentence under a product name: WHY it is on the screen. */
-export function reasonLine(s: Suggestion, now: number): string {
+export function reasonLine(
+  s: Suggestion,
+  now: number,
+  t: Messages = MESSAGES.en,
+  locale: Locale = 'en',
+): string {
   if (s.typical_gap_days !== null && s.last_purchase_date !== null) {
-    return `Usually every ~${s.typical_gap_days} days · last bought ${agoLabel(daysSinceDay(s.last_purchase_date, now))}`
+    return t.suggestion.usuallyEvery(s.typical_gap_days, agoLabel(daysSinceDay(s.last_purchase_date, now), t))
   }
-  if (s.expected_date !== null) return `Likely needed around ${formatDay(s.expected_date)}`
+  if (s.expected_date !== null) return t.suggestion.likelyAround(formatDay(s.expected_date, locale))
   return ''
 }
 
 /** The quiet line below the reason: how much history, and (when stale) how old the data is. */
-export function strengthLine(s: Suggestion, staleDays: number | null): string {
-  const base = historyHint(s.history_strength)
-  return staleDays === null ? base : `${base} · data up to ${staleDays} ${staleDays === 1 ? 'day' : 'days'} ago`
+export function strengthLine(s: Suggestion, staleDays: number | null, t: Messages = MESSAGES.en): string {
+  const base = historyHint(s.history_strength, t)
+  return staleDays === null ? base : `${base} · ${t.suggestion.dataUpTo(staleDays)}`
 }
 
 /** The list a suggestion is added to: the household's list for a household

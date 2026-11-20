@@ -1,11 +1,16 @@
-/** تسجيل الدخول / إنشاء حساب: أول شاشة في التصميم. */
+/** Sign in / create account: the first screen of the mockups. */
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api/client'
+// a small "English" / "العربية" button: this screen has no Settings tab
+import LanguageLink from '../components/LanguageLink'
 import { useAuth } from '../features/auth/AuthContext'
+import { errorText } from '../i18n/errors'
+import { useLocale } from '../i18n/LocaleProvider'
 
 export default function LoginPage() {
   const { user, login, register } = useAuth()
+  const { t, locale } = useLocale()
   const navigate = useNavigate()
 
   const [mode, setMode] = useState<'login' | 'register'>('login')
@@ -14,11 +19,11 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  // مسجّل أصلاً (مثلاً بعد تحديث الصفحة): اذهب للتطبيق
+  // Already signed in (for example after a refresh): go to the app.
   if (user !== null) return <Navigate to="/" replace />
 
   async function onSubmit(event: FormEvent) {
-    event.preventDefault() // امنع إعادة تحميل الصفحة
+    event.preventDefault() // stop the browser's own form submit/reload
     setError(null)
     setBusy(true)
     try {
@@ -26,7 +31,13 @@ export default function LoginPage() {
       else await register(email.trim(), password)
       navigate('/', { replace: true })
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Something went wrong.')
+      // Wrong password on the login form is its own, clearer sentence in Arabic.
+      // Otherwise English keeps the server's text; Arabic is chosen by status.
+      setError(
+        mode === 'login' && locale === 'ar' && e instanceof ApiError && e.status === 401
+          ? t.errors.wrongLogin
+          : errorText(e, t, locale),
+      )
     } finally {
       setBusy(false)
     }
@@ -46,20 +57,24 @@ export default function LoginPage() {
           </svg>
         </div>
         <h1 className="text-3xl font-bold leading-tight tracking-tight">
-          Know what your home needs, before it runs out.
+          {t.login.heroTitle}
         </h1>
         <p className="text-[15px] leading-relaxed text-muted">
-          Shared lists for your household, with gentle estimates of when to buy next.
+          {t.login.heroText}
         </p>
       </header>
 
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="email" className="text-sm font-medium">Email</label>
+          <label htmlFor="email" className="text-sm font-medium">
+            {t.login.email}
+          </label>
+          {/* dir="ltr": an e-mail address and a password are always typed left-to-right */}
           <input
             id="email"
             type="email"
             autoComplete="email"
+            dir="ltr"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -68,18 +83,25 @@ export default function LoginPage() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="password" className="text-sm font-medium">Password</label>
+          <label htmlFor="password" className="text-sm font-medium">
+            {t.login.password}
+          </label>
           <input
             id="password"
             type="password"
             autoComplete={isLogin ? 'current-password' : 'new-password'}
             required
             minLength={isLogin ? 1 : 12}
+            dir="ltr"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="h-12 rounded-xl border border-field bg-card px-3.5 text-base"
           />
-          {!isLogin && <span className="text-[13px] text-muted">At least 12 characters.</span>}
+          {!isLogin && (
+            <span className="text-[13px] text-muted">
+              {t.login.min12}
+            </span>
+          )}
         </div>
 
         {error !== null && (
@@ -93,12 +115,12 @@ export default function LoginPage() {
           disabled={busy}
           className="h-13 rounded-2xl bg-brand text-base font-semibold text-white disabled:opacity-60"
         >
-          {busy ? 'Please wait…' : isLogin ? 'Sign in' : 'Create account'}
+          {busy ? t.common.pleaseWait : isLogin ? t.login.signIn : t.login.createAccount}
         </button>
       </form>
 
       <p className="text-center text-[15px] text-muted">
-        {isLogin ? 'New here? ' : 'Already have an account? '}
+        {isLogin ? t.login.newHere : t.login.haveAccount}
         <button
           type="button"
           onClick={() => {
@@ -107,9 +129,10 @@ export default function LoginPage() {
           }}
           className="min-h-11 font-semibold text-brand underline"
         >
-          {isLogin ? 'Create an account' : 'Sign in'}
+          {isLogin ? t.login.createAnAccount : t.login.signIn}
         </button>
       </p>
+      <LanguageLink />
     </main>
   )
 }

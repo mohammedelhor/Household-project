@@ -13,6 +13,8 @@ import type {
   ShoppingListSummary,
   Suggestion,
 } from '../../api/types'
+import { type Locale } from '../../i18n/locale'
+import { MESSAGES, type Messages } from '../../i18n/messages'
 import { formatDay, targetList } from './home'
 
 /** The same number the backend uses (SNOOZE_DAYS in services/suggestion_feedback.py). */
@@ -29,27 +31,31 @@ export interface FeedbackOption {
 /** The choices offered for one suggestion.
  *  "Bought elsewhere" records a REAL purchase, and a purchase needs a list to
  *  live on, so it is offered only when this scope has one. */
-export function feedbackOptions(s: Suggestion, lists: ShoppingListSummary[]): FeedbackOption[] {
+export function feedbackOptions(
+  s: Suggestion,
+  lists: ShoppingListSummary[],
+  t: Messages = MESSAGES.en,
+): FeedbackOption[] {
   const options: FeedbackOption[] = [
     {
       action: 'snooze',
-      title: 'Not right now',
-      hint: `Hide it for ${SNOOZE_DAYS} days, then it can come back`,
+      title: t.feedback.snoozeTitle,
+      hint: t.feedback.snoozeHint(SNOOZE_DAYS),
       danger: false,
     },
   ]
   if (targetList(s, lists) !== undefined) {
     options.push({
       action: 'bought_elsewhere',
-      title: 'I bought it elsewhere',
-      hint: 'Counts as bought today, so the next estimate stays accurate',
+      title: t.feedback.elsewhereTitle,
+      hint: t.feedback.elsewhereHint,
       danger: false,
     })
   }
   options.push({
     action: 'never',
-    title: 'Stop suggesting this',
-    hint: 'You can turn it back on from the Suggestions tab',
+    title: t.feedback.neverTitle,
+    hint: t.feedback.neverHint,
     danger: true,
   })
   return options
@@ -74,16 +80,20 @@ export function feedbackRequest(
 }
 
 /** What the person is told after answering. */
-export function confirmation(action: FeedbackAction, productName: string): string {
+export function confirmation(
+  action: FeedbackAction,
+  productName: string,
+  t: Messages = MESSAGES.en,
+): string {
   switch (action) {
     case 'snooze':
-      return `${productName} hidden for ${SNOOZE_DAYS} days`
+      return t.feedback.snoozed(productName, SNOOZE_DAYS)
     case 'never':
-      return `We will stop suggesting ${productName}`
+      return t.feedback.never(productName)
     case 'bought_elsewhere':
-      return `${productName} recorded as bought today`
+      return t.feedback.elsewhere(productName)
     case 'resume':
-      return `${productName} will be suggested again`
+      return t.feedback.resumed(productName)
   }
 }
 
@@ -100,9 +110,13 @@ function localIsoDate(d: Date): string {
 }
 
 /** One line under a switched-off product: until when, or "until you turn it on". */
-export function hiddenLabel(h: HiddenSuggestion): string {
+export function hiddenLabel(
+  h: HiddenSuggestion,
+  t: Messages = MESSAGES.en,
+  locale: Locale = 'en',
+): string {
   if (h.action === 'snoozed' && h.snooze_until !== null) {
-    return `Hidden until ${formatDay(localIsoDate(new Date(h.snooze_until)))}`
+    return t.suggestion.hiddenUntil(formatDay(localIsoDate(new Date(h.snooze_until)), locale))
   }
-  return 'Switched off'
+  return t.suggestion.switchedOff
 }

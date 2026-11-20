@@ -14,6 +14,7 @@ import { useState, type ReactNode } from 'react'
 import type { FeedbackRequest, ShoppingListSummary, Suggestion } from '../../api/types'
 import NotNeededSheet from '../../components/NotNeededSheet.tsx'
 import Toast from '../../components/Toast.tsx'
+import { useLocale } from '../../i18n/LocaleProvider'
 import { canUndo, confirmation, feedbackRequest } from './feedback'
 import { useAnswerSuggestion } from './feedbackApi'
 
@@ -26,6 +27,7 @@ export function useDismissFlow(lists: ShoppingListSummary[]): {
   open: (s: Suggestion) => void
   ui: ReactNode
 } {
+  const { t } = useLocale()
   const [target, setTarget] = useState<Suggestion | null>(null)
   const [toast, setToast] = useState<ToastState | null>(null)
   const answer = useAnswerSuggestion()
@@ -39,7 +41,7 @@ export function useDismissFlow(lists: ShoppingListSummary[]): {
           onClose={() => setTarget(null)}
           onAnswered={(action) => {
             setToast({
-              message: confirmation(action, target.product_name),
+              message: confirmation(action, target.product_name, t),
               undo: canUndo(action) ? feedbackRequest(target, 'resume', lists) : null,
             })
             setTarget(null)
@@ -49,7 +51,7 @@ export function useDismissFlow(lists: ShoppingListSummary[]): {
       {toast !== null && (
         <Toast
           message={toast.message}
-          actionLabel={toast.undo ? 'Undo' : undefined}
+          actionLabel={toast.undo ? t.common.undo : undefined}
           onAction={() => {
             if (toast.undo) {
             // If the undo fails the person must hear it: otherwise they believe
@@ -57,7 +59,7 @@ export function useDismissFlow(lists: ShoppingListSummary[]): {
            answer.mutate(toast.undo, {
              onError: () =>
                setToast({
-                 message: "Couldn't undo that. You can turn it back on from the Suggestions tab.",
+                 message: t.feedback.undoFailed,
                  undo: null,
               }),
           })

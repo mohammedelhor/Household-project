@@ -6,12 +6,14 @@
 import { Link } from 'react-router-dom'
 import type { ShoppingListSummary, Suggestion } from '../api/types'
 import { targetList } from '../features/suggestions/home'
+import { useLocale } from '../i18n/LocaleProvider'
 
 export default function SuggestionAction({ s, lists }: { s: Suggestion; lists: ShoppingListSummary[] }) {
+  const { t } = useLocale()
   if (s.already_on_list && s.on_list_id !== null) {
     return (
       <Link to={`/lists/${s.on_list_id}`} className="flex min-h-11 items-center text-sm font-semibold text-brand">
-        On your list
+        {t.suggestion.onList}
       </Link>
     )
   }
@@ -25,7 +27,7 @@ export default function SuggestionAction({ s, lists }: { s: Suggestion; lists: S
       to={to}
       className="flex min-h-11 min-w-16 items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-white"
     >
-      {target ? 'Add' : 'Open lists'}
+      {target ? t.suggestion.add : t.suggestion.openLists}
     </Link>
   )
 }

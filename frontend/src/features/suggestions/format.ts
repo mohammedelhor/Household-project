@@ -1,24 +1,29 @@
 /**
- * كيف تُصاغ الاقتراحات، في مكان واحد. قواعد docs/UI_CONTRACT.md:
- *  - التواريخ تقديرات ("likely") وليست "سينفد"؛
- *  - history_strength تلميح هادئ عن كمية التاريخ، لا نسبة ولا نجوم ولا "ثقة".
+ * How a suggestion is WORDED. One place, so every screen says it the same way.
+ * Rules from docs/UI_CONTRACT.md:
+ *  - dates are estimates ("likely", never "will run out");
+ *  - history_strength is a quiet hint about how much history exists, never a
+ *    percentage, score, stars or "confidence".
  */
 import type { HistoryStrength, Suggestion } from '../../api/types'
+import { MESSAGES, type Messages } from '../../i18n/messages'
 
-function plural(n: number, word: string): string {
-  return `${n} ${word}${n === 1 ? '' : 's'}`
-}
+// WHY `t` IS THE LAST ARGUMENT AND DEFAULTS TO ENGLISH:
+// these are plain functions (no React), so they cannot call useLocale().
+// The screen passes the texts of the current language; the default keeps every
+// older caller and every older test working exactly as before.
 
-/** نص الشارة الملونة: "2 days late" أو "In 3 days" أو "Today". */
-export function statusLabel(s: Suggestion): string {
+/** The text of the coloured pill: "2 days late", "In 3 days", "Today"... */
+export function statusLabel(s: Suggestion, t: Messages = MESSAGES.en): string {
   const days = s.days_until
-  if (s.status === 'unknown' || days === null) return 'Not enough history'
-  if (days < 0) return `${plural(Math.abs(days), 'day')} late`
-  if (days === 0) return 'Today'
-  return `In ${plural(days, 'day')}`
+  if (s.status === 'unknown' || days === null) return t.suggestion.notEnoughHistory
+  // the wording (and Arabic number rules) live in messages.ts, not here
+  if (days < 0) return t.suggestion.late(Math.abs(days))
+  if (days === 0) return t.suggestion.today
+  return t.suggestion.inDays(days)
 }
 
-/** ألوان الشارة حسب الحالة. الكلمات تحمل المعنى واللون مجرد مساعد. */
+/** Pill colours by status. The WORDS carry the meaning; colour only helps. */
 export function statusClasses(status: Suggestion['status']): string {
   switch (status) {
     case 'overdue':
@@ -30,16 +35,16 @@ export function statusClasses(status: Suggestion['status']): string {
   }
 }
 
-/** التلميح الهادئ تحت الاقتراح. */
-export function historyHint(strength: HistoryStrength): string {
+/** The quiet hint under a suggestion. */
+export function historyHint(strength: HistoryStrength, t: Messages = MESSAGES.en): string {
   switch (strength) {
     case 'long':
-      return 'Based on a long history'
+      return t.suggestion.history.long
     case 'moderate':
-      return 'Based on a moderate history'
+      return t.suggestion.history.moderate
     case 'short':
-      return 'Based on a short history'
+      return t.suggestion.history.short
     default:
-      return 'Not enough history yet'
+      return t.suggestion.history.none
   }
 }

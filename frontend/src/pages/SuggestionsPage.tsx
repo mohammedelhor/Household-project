@@ -5,9 +5,10 @@
  *  - history_strength is a quiet hint about how much history exists, never a
  *    percentage, a score or "confidence";
  *  - a suggestion with no usable history shows no date and no urgency colour.
+ *
+ * LANGUAGE: every sentence comes from `t` (i18n/messages.ts); none is written here.
  */
 import { useState } from 'react'
-
 import { ApiError } from '../api/client'
 import type { ShoppingListSummary, Suggestion } from '../api/types'
 import ScopeTag from '../components/ScopeTag'
@@ -19,8 +20,7 @@ import { hiddenLabel } from '../features/suggestions/feedback'
 import { useAnswerSuggestion, useHiddenSuggestions } from '../features/suggestions/feedbackApi'
 import { historyHint, statusClasses, statusLabel } from '../features/suggestions/format'
 import { useDismissFlow } from '../features/suggestions/useDismissFlow'
-
-
+import { useLocale } from '../i18n/LocaleProvider'
 
 function SuggestionCard({
   s,
@@ -31,7 +31,8 @@ function SuggestionCard({
   lists: ShoppingListSummary[]
   onDismiss: (s: Suggestion) => void
 }) {
-  
+  // `locale` is needed too: dates use the language's own month names
+  const { t, locale } = useLocale()
   const hasDate = s.status !== 'unknown' && s.expected_date !== null
 
   return (
@@ -40,29 +41,28 @@ function SuggestionCard({
         <span className="text-base font-semibold">{s.product_name}</span>
         {hasDate && (
           <span className="text-[13px] text-muted">
-            Likely needed around {formatDay(s.expected_date!)}
-            {s.typical_gap_days !== null && ` · usually every ~${s.typical_gap_days} days`}
+            {t.suggestion.likelyAround(formatDay(s.expected_date!, locale))}
+            {s.typical_gap_days !== null && ` · ${t.suggestion.usuallyEveryShort(s.typical_gap_days)}`}
           </span>
         )}
         <span className="text-xs text-muted">
-          {historyHint(s.history_strength)} · {s.scope_type === 'household' ? 'household' : 'you'}
+          {historyHint(s.history_strength, t)} · {s.scope_type === 'household' ? t.suggestion.scopeHousehold : t.suggestion.scopeYou}
         </span>
       </div>
 
       <div className="flex flex-col items-end gap-2">
         {hasDate && (
           <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses(s.status)}`}>
-            {statusLabel(s)}
+            {statusLabel(s, t)}
           </span>
         )}
         <SuggestionAction s={s} lists={lists} />
-        
         <button
           type="button"
           onClick={() => onDismiss(s)}
           className="flex min-h-11 items-center px-1 text-[13px] font-medium text-muted"
         >
-          Not needed
+          {t.suggestion.notNeeded}
         </button>
       </div>
     </div>
@@ -98,13 +98,14 @@ function Group({
 /** Products the person switched off, with a way to turn them back on.
  *  Without this, "Stop suggesting this" would be a trap with no way out. */
 function SwitchedOff() {
+  const { t, locale } = useLocale()
   const hidden = useHiddenSuggestions()
   const answer = useAnswerSuggestion()
   const items = hidden.data ?? []
   if (items.length === 0) return null
   return (
-    <section aria-label="Switched off" className="flex flex-col gap-2">
-      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">Switched off</h2>
+    <section aria-label={t.suggestion.switchedOff} className="flex flex-col gap-2">
+      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">{t.suggestion.switchedOff}</h2>
       <div className="rounded-2xl border border-line bg-card">
         {items.map((h) => (
           <div
@@ -116,7 +117,7 @@ function SwitchedOff() {
                 <span className="text-[15px] font-semibold">{h.product_name}</span>
                 <ScopeTag scope={h.scope_type} />
               </div>
-              <span className="text-[13px] text-muted">{hiddenLabel(h)}</span>
+              <span className="text-[13px] text-muted">{hiddenLabel(h, t, locale)}</span>
             </div>
             <button
               type="button"
@@ -131,7 +132,7 @@ function SwitchedOff() {
               }
               className="min-h-11 px-1 text-sm font-semibold text-brand disabled:opacity-60"
             >
-              Turn back on
+              {t.suggestion.turnOn}
             </button>
           </div>
         ))}
@@ -141,6 +142,7 @@ function SwitchedOff() {
 }
 
 export default function SuggestionsPage() {
+  const { t } = useLocale()
   const suggestions = useSuggestions()
   const lists = useLists()
 
@@ -151,49 +153,47 @@ export default function SuggestionsPage() {
   const myLists = lists.data ?? []
   const flow = useDismissFlow(myLists)
 
-// null unless the API says the file is stale (same rule as Home)
-const staleDays = suggestions.data ? staleDaysOf(suggestions.data, openedAt) : null
-    // ? Math.floor((openedAt - new Date(suggestions.data.generated_at).getTime()) / 86_400_000)
-    // : 0
+  // null unless the API says the file is stale (same rule as Home)
+  const staleDays = suggestions.data ? staleDaysOf(suggestions.data, openedAt) : null
 
   return (
     <main className="flex flex-col gap-5 px-5 pt-7">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Suggestions</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{t.suggestions.title}</h1>
         <p className="text-sm leading-snug text-muted">
-          Estimates from what you bought before. They are guesses, not promises.
+          {t.suggestions.intro}
         </p>
       </header>
 
-      {suggestions.isPending && <p role="status" className="text-muted">Loading…</p>}
+      {suggestions.isPending && <p role="status" className="text-muted">{t.common.loading}</p>}
 
       {suggestions.isError && (
         <p className="rounded-xl bg-card px-4 py-3 text-sm text-muted">
           {suggestions.error instanceof ApiError && suggestions.error.status === 503
-            ? 'Suggestions are not available yet.'
-            : 'Could not load suggestions.'}
+            ? t.suggestions.unavailable
+            : t.suggestions.loadFailed}
         </p>
       )}
 
       {staleDays !== null && (
         <div role="status" className="rounded-xl bg-[#fbefd5] px-3.5 py-2.5 text-[13px] leading-snug text-[#5c3b00]">
-          Suggestions were last updated {staleDays} {staleDays === 1 ? 'day' : 'days'} ago and may be out of date.
+          {t.suggestions.stale(staleDays)}
         </div>
       )}
 
       {suggestions.isSuccess && all.length === 0 && (
         <p className="text-muted">
-          Nothing to suggest yet. Mark items as purchased and suggestions will appear.
+          {t.suggestions.empty}
         </p>
       )}
 
-      <Group title="Overdue" titleClass="text-danger" lists={myLists} onDismiss={flow.open}
+      <Group title={t.suggestions.overdue} titleClass="text-danger" lists={myLists} onDismiss={flow.open}
         items={all.filter((s) => s.status === 'overdue')} />
-      <Group title="Due soon" titleClass="text-[#7a4e00]" lists={myLists} onDismiss={flow.open}
+      <Group title={t.suggestions.dueSoon} titleClass="text-[#7a4e00]" lists={myLists} onDismiss={flow.open}
         items={all.filter((s) => s.status === 'due_soon')} />
-      <Group title="Later" titleClass="text-muted" lists={myLists} onDismiss={flow.open}
+      <Group title={t.suggestions.later} titleClass="text-muted" lists={myLists} onDismiss={flow.open}
         items={all.filter((s) => s.status === 'not_yet')} />
-      <Group title="Not enough history yet" titleClass="text-muted" lists={myLists} onDismiss={flow.open}
+      <Group title={t.suggestions.unknown} titleClass="text-muted" lists={myLists} onDismiss={flow.open}
         items={all.filter((s) => s.status === 'unknown')} />
 
       <SwitchedOff />

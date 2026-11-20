@@ -5,8 +5,19 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Household Intelligence</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <script>
+      // Apply the saved language BEFORE the first paint, so an Arabic user never
+      // sees a flash of left-to-right layout. The app (LocaleProvider) takes over
+      // after it loads. The key must match LOCALE_STORAGE_KEY in src/i18n/locale.ts.
+      try {
+        if (localStorage.getItem('hi.locale') === 'ar') {
+          document.documentElement.lang = 'ar'
+          document.documentElement.dir = 'rtl'
+        }
+      } catch (e) {
+        /* storage blocked: the app starts in English */
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
