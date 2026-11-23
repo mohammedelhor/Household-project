@@ -1,0 +1,92 @@
+﻿english_name,category,default_unit,action,ar_display,ar_aliases,status,notes
+Milk,Dairy & eggs,liter,existing,حليب,,data,
+Long-life milk,Dairy & eggs,liter,existing,حليب طويل الأجل,حليب معقم,review,لا نتائج في Open Food Facts
+Powdered milk,Dairy & eggs,kg,existing,حليب مجفف,حليب بودرة,data,مرادف بودرة غير مؤكد
+Condensed milk,Dairy & eggs,piece,existing,حليب مكثف,,data,
+Yogurt,Dairy & eggs,kg,existing,زبادي,روب,data,روب ظهرت في الكويت فقط
+Greek yogurt,Dairy & eggs,kg,existing,زبادي يوناني,,data,
+Butter,Dairy & eggs,g,existing,زبدة,,data,
+Ghee (samna),Dairy & eggs,kg,existing,سمن,سمن حيواني;سمن بري,hold,
+White cheese (gebna bayda),Dairy & eggs,kg,existing,جبنة بيضاء,جبن أبيض,review,لا نتائج - يُعاد تسميته لاحقاً White cheese
+Rumi cheese,Dairy & eggs,kg,existing,جبنة رومي,,review,لم تُفحص
+Feta cheese,Dairy & eggs,g,existing,جبنة فيتا,,data,
+Cheddar cheese,Dairy & eggs,g,existing,جبنة شيدر,,data,
+Mozzarella cheese,Dairy & eggs,g,existing,جبنة موزاريلا,,data,
+Cream cheese,Dairy & eggs,g,existing,جبنة كريمية,كريم تشيز,review,لا نتائج
+Processed cheese triangles,Dairy & eggs,piece,existing,جبنة مثلثات,,data,
+Cooking cream,Dairy & eggs,ml,existing,كريمة طبخ,,data,
+Heavy cream,Dairy & eggs,ml,existing,كريمة الخفق,,data,
+Eggs,Dairy & eggs,piece,existing,بيض,,known,غير مغطى بالباركود
+Evaporated milk,Dairy & eggs,piece,new,حليب مبخر,,data,
+Laban,Dairy & eggs,liter,new,لبن,عيران,data,مشروب ألبان مخمر وليس الحليب
+Labneh,Dairy & eggs,g,new,لبنة,,data,
+Cheese spread,Dairy & eggs,g,new,جبنة قابلة للدهن,جبن كاسات,review,
+Halloumi,Dairy & eggs,g,new,جبنة حلوم,,data,منتج واحد فقط
+Akkawi cheese,Dairy & eggs,g,new,جبنة عكاوي,,review,لا نتائج
+Clotted cream,Dairy & eggs,g,new,قشطة,قيمر,data,`
+Baladi bread,Bread & bakery,piece,existing,خبز بلدي,عيش بلدي,review,منتج مصري - هل يباع في الخليج؟
+Toast bread,Bread & bakery,piece,existing,خبز توست,توست,data,
+Pita bread,Bread & bakery,piece,existing,خبز عربي,خبز بيتا;خبز مفرود,data,
+Rusks,Bread & bakery,piece,existing,بقسماط,,data,
+Samoli bread,Bread & bakery,piece,new,خبز صامولي,صمون,data,منتج جديد
+Tamees bread,Bread & bakery,piece,new,خبز تميس,,review,منتج جديد
+Rice,Grains & cereals,kg,existing,أرز,رز,data,
+Basmati rice,Grains & cereals,kg,existing,أرز بسمتي,رز بسمتي;بسمتي,data,
+Short-grain rice,Grains & cereals,kg,existing,أرز مصري,أرز حبة قصيرة;رز مصري,review,
+Bulgur,Grains & cereals,kg,existing,برغل,,data,
+Freekeh,Grains & cereals,kg,existing,فريكة,فريك,review,
+Oats,Grains & cereals,g,existing,شوفان,,data,
+Cornflakes,Grains & cereals,g,existing,كورن فليكس,رقائق الذرة;كورنفليكس;كورن فلكس,review,
+Semolina,Grains & cereals,kg,existing,سميد,,review,
+Couscous,Grains & cereals,g,existing,كسكس,كسكسي,review,
+Vermicelli,Grains & cereals,g,existing,شعرية,شعيرية,data,شعرية أكثر ظهورا في البيانات
+Barley,Grains & cereals,kg,existing,شعير,,hold,العينة الوحيدة مشروب شعير
+Popcorn kernels,Grains & cereals,g,existing,فشار,حبوب فشار,data,
+Cereal bars,Grains & cereals,piece,existing,ألواح الحبوب,,review,
+Jareesh,Grains & cereals,kg,new,جريش,,review,منتج جديد
+Spaghetti,Pasta & noodles,g,existing,اسباغيتي,سباغيتي;سباجيتي;اسباكتي,data,
+Penne,Pasta & noodles,g,existing,بيني,,data,
+Macaroni,Pasta & noodles,g,existing,مكرونة,معكرونة,data,مكرونة ظهرت 21 مرة في البيانات
+Lasagna sheets,Pasta & noodles,g,existing,لازانيا,,review,
+Instant noodles,Pasta & noodles,piece,existing,نودلز,نودلز سريعة التحضير,review,
+Red lentils,Legumes,kg,existing,عدس أحمر,عدس مجروش,data,
+Brown lentils,Legumes,kg,existing,عدس بني,عدس أسمر,review,
+Fava beans (dried),Legumes,kg,existing,فول جاف,,review,"لا نضع ""فول"" وحدها: تلتبس مع الفول المعلب"
+Chickpeas (dried),Legumes,kg,existing,حمص حب,حمص جاف,data,الاسم الظاهر على العبوات
+White beans (dried),Legumes,kg,existing,فاصوليا بيضاء,فاصولياء بيضاء,data,
+Black-eyed peas,Legumes,kg,existing,لوبيا,,review,
+Split peas,Legumes,kg,existing,بازلاء مجروشة,بازلاء جافة,review,
+Croissant,Bread & bakery,piece,existing,كروسان,كرواسون;كرواسان,data,
+Bottled water,Beverages,liter,existing,مياه معبأة,ماء;مياه شرب,review,
+Sparkling water,Beverages,liter,existing,مياه فوارة,ماء غازي,review,لا نستعمل مياه غازية فهي تعني المشروبات الغازية في مصر
+Juice,Beverages,liter,existing,عصير,,data,
+Soft drinks,Beverages,liter,existing,مشروبات غازية,,review,
+Black tea,Tea & coffee,g,existing,شاي أسود,شاي أحمر,data,
+Green tea,Tea & coffee,piece,existing,شاي أخضر,,review,
+Herbal tea,Tea & coffee,piece,existing,شاي أعشاب,,review,
+Hibiscus (karkadeh),Tea & coffee,g,existing,كركديه,,review,
+Chamomile,Tea & coffee,piece,existing,بابونج,كاموميل,review,
+Ground coffee,Tea & coffee,g,existing,قهوة مطحونة,,review,
+Turkish coffee,Tea & coffee,g,existing,قهوة تركية,,data,
+Instant coffee,Tea & coffee,g,existing,قهوة سريعة التحضير,قهوة فورية,review,
+Cocoa powder,Tea & coffee,g,existing,كاكاو,بودرة كاكاو,data,
+Coffee creamer,Tea & coffee,piece,existing,مبيض قهوة,كريمر,review,
+Arabic coffee,Tea & coffee,g,new,قهوة عربية,قهوة سعودية;قهوة خليجية,review,منتج جديد
+Sunflower oil,Oils & fats,liter,existing,زيت دوار الشمس,زيت عباد الشمس,review,
+Olive oil,Oils & fats,liter,existing,زيت زيتون,,data,
+Corn oil,Oils & fats,liter,existing,زيت ذرة,,review,
+Vegetable ghee,Oils & fats,kg,existing,سمن نباتي,,review,
+Vegetable oil,Oils & fats,liter,new,زيت نباتي,زيت طبخ,data,منتج جديد
+Canned fava beans,Canned & jarred,piece,existing,فول مدمس معلب,فول معلب,review,
+Canned chickpeas,Canned & jarred,piece,existing,حمص معلب,,review,
+Canned corn,Canned & jarred,piece,existing,ذرة معلبة,,review,
+Canned peas,Canned & jarred,piece,existing,بازلاء معلبة,,review,
+Canned tomatoes,Canned & jarred,piece,existing,طماطم معلبة,,review,
+Canned mushrooms,Canned & jarred,piece,existing,فطر معلب,مشروم معلب,review,
+Tilapia,Fish & seafood,kg,existing,بلطي,,review,
+Fish fillet,Fish & seafood,kg,existing,فيليه سمك,,data,
+Shrimp,Fish & seafood,kg,existing,روبيان,جمبري;ربيان,data,جمبري كلمة مصرية
+Canned tuna,Fish & seafood,piece,existing,تونة,تونة معلبة,data,
+Canned sardines,Fish & seafood,piece,existing,سردين معلب,,review,
+Hamour,Fish & seafood,kg,new,هامور,,review,منتج جديد - سمك خليجي
+Kingfish,Fish & seafood,kg,new,كنعد,,review,منتج جديد - سمك خليجي
