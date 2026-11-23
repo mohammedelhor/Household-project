@@ -173,38 +173,70 @@ Vanilla extract,Baking,ml,existing,خلاصة الفانيليا,خلاصة فا
 Cooking chocolate,Baking,g,existing,شوكولاتة للطبخ,شوكولاتة طبخ,review,
 Shredded coconut,Baking,g,existing,جوز هند مبشور,جوز الهند,data,
 Gelatin,Baking,g,existing,جيلاتين,,data,
-Tomatoes,Vegetables,kg,existing,طماطم,طماطة;بندورة,pending,طماطم في السعودية وطماطة في الكويت - راجع
-Cucumbers,Vegetables,kg,existing,خيار,,pending,
-Potatoes,Vegetables,kg,existing,بطاطس,بطاطا,pending,بطاطس في السعودية وبطاطا في الكويت - راجع
-Sweet potatoes,Vegetables,kg,existing,بطاطا حلوة,بطاطس حلوة,pending,
-Onions,Vegetables,kg,existing,بصل,,pending,
-Garlic,Vegetables,g,existing,ثوم,,pending,
-Carrots,Vegetables,kg,existing,جزر,,pending,
-Zucchini,Vegetables,kg,existing,كوسة,كوسا,pending,راجع
-Eggplant,Vegetables,kg,existing,باذنجان,,pending,
-Bell peppers,Vegetables,kg,existing,فلفل رومي,فلفل حلو;فلفل ألوان,pending,راجع
-Green peppers,Vegetables,kg,existing,فلفل أخضر,,pending,
-Hot peppers,Vegetables,g,existing,فلفل حار,,pending,
-Lettuce,Vegetables,piece,existing,خس,,pending,
-Cabbage,Vegetables,piece,existing,كرنب,ملفوف,pending,راجع
-Cauliflower,Vegetables,piece,existing,قرنبيط,قنبيط;قرنابيط,pending,راجع
-Broccoli,Vegetables,piece,existing,بروكلي,,pending,
-Spinach,Vegetables,kg,existing,سبانخ,,pending,
-Molokhia,Vegetables,kg,existing,ملوخية,,pending,منتج مصري - هل يباع؟
-Okra,Vegetables,kg,existing,بامية,باميا,pending,
-Green beans,Vegetables,kg,existing,فاصوليا خضراء,فاصولياء خضراء,pending,
-Green peas,Vegetables,kg,existing,بازلاء خضراء,بسلة,pending,
-Corn on the cob,Vegetables,piece,existing,كوز ذرة,ذرة طازجة,pending,
-Mushrooms,Vegetables,g,existing,فطر,مشروم,pending,
-Parsley,Vegetables,piece,existing,بقدونس,معدنوس,pending,
-Coriander (fresh),Vegetables,piece,existing,كزبرة خضراء,كزبرة طازجة,pending,
-Dill,Vegetables,piece,existing,شبت,,pending,
-Fresh mint,Vegetables,piece,existing,نعناع,نعناع طازج,pending,
-Arugula,Vegetables,piece,existing,جرجير,,pending,
-Leeks,Vegetables,kg,existing,كراث,,pending,
-Pumpkin,Vegetables,kg,existing,قرع,يقطين,pending,راجع
-Beetroot,Vegetables,kg,existing,شمندر,بنجر,pending,راجع
-Radish,Vegetables,piece,existing,فجل,,pending,
-Spring onions,Vegetables,piece,existing,بصل أخضر,,pending,
-Celery,Vegetables,piece,existing,كرفس,,pending,
-Ginger,Vegetables,g,existing,زنجبيل,,pending,
+Tomatoes,Vegetables,kg,existing,طماطم,طماطة;بندورة,hold,طماطم في السعودية وطماطة في الكويت - راجع
+Cucumbers,Vegetables,kg,existing,خيار,,hold,
+Potatoes,Vegetables,kg,existing,بطاطس,بطاطا,hold,بطاطس في السعودية وبطاطا في الكويت - راجع
+Sweet potatoes,Vegetables,kg,existing,بطاطا حلوة,بطاطس حلوة,hold,
+Onions,Vegetables,kg,existing,بصل,,hold,
+Garlic,Vegetables,g,existing,ثوم,,hold,
+Carrots,Vegetables,kg,existing,جزر,,hold,
+Zucchini,Vegetables,kg,existing,كوسة,كوسا,hold,راجع
+Eggplant,Vegetables,kg,existing,باذنجان,,hold,
+Bell peppers,Vegetables,kg,existing,فلفل رومي,فلفل حلو;فلفل ألوان,hold,راجع
+Green peppers,Vegetables,kg,existing,فلفل أخضر,,hold,
+Hot peppers,Vegetables,g,existing,فلفل حار,,hold,
+Lettuce,Vegetables,piece,existing,خس,,hold,
+Cabbage,Vegetables,piece,existing,كرنب,ملفوف,hold,راجع
+Cauliflower,Vegetables,piece,existing,قرنبيط,قنبيط;قرنابيط,hold,راجع
+Broccoli,Vegetables,piece,existing,بروكلي,,hold,
+Spinach,Vegetables,kg,existing,سبانخ,,hold,
+Molokhia,Vegetables,kg,existing,ملوخية,,hold,منتج مصري - هل يباع؟
+Okra,Vegetables,kg,existing,بامية,باميا,hold,
+Green beans,Vegetables,kg,existing,فاصوليا خضراء,فاصولياء خضراء,hold,
+Green peas,Vegetables,kg,existing,بازلاء خضراء,بسلة,hold,
+Corn on the cob,Vegetables,piece,existing,كوز ذرة,ذرة طازجة,hold,
+Mushrooms,Vegetables,g,existing,فطر,مشروم,hold,
+Parsley,Vegetables,piece,existing,بقدونس,معدنوس,hold,
+Coriander (fresh),Vegetables,piece,existing,كزبرة خضراء,كزبرة طازجة,hold,
+Dill,Vegetables,piece,existing,شبت,,hold,
+Fresh mint,Vegetables,piece,existing,نعناع,نعناع طازج,hold,
+Arugula,Vegetables,piece,existing,جرجير,,hold,
+Leeks,Vegetables,kg,existing,كراث,,hold,
+Pumpkin,Vegetables,kg,existing,قرع,يقطين,hold,راجع
+Beetroot,Vegetables,kg,existing,شمندر,بنجر,hold,راجع
+Radish,Vegetables,piece,existing,فجل,,hold,
+Spring onions,Vegetables,piece,existing,بصل أخضر,,hold,
+Celery,Vegetables,piece,existing,كرفس,,hold,
+Ginger,Vegetables,g,existing,زنجبيل,,hold,
+Lemons,Fruit,kg,existing,ليمون,,hold,
+Bananas,Fruit,kg,existing,موز,,hold,
+Apples,Fruit,kg,existing,تفاح,,hold,
+Oranges,Fruit,kg,existing,برتقال,,hold,
+Mandarins,Fruit,kg,existing,ماندرين,يوسفي,hold,راجع
+Grapes,Fruit,kg,existing,عنب,,hold,
+Strawberries,Fruit,kg,existing,فراولة,,hold,
+Watermelon,Fruit,piece,existing,بطيخ,حبحب,hold,بطيخ أم حبحب - راجع
+Melon,Fruit,piece,existing,شمام,,hold,راجع
+Mango,Fruit,kg,existing,مانجو,مانجا;انبه,hold,
+Guava,Fruit,kg,existing,جوافة,,hold,
+Pomegranate,Fruit,kg,existing,رمان,,hold,
+Dates,Fruit,kg,existing,تمر,,hold,الأنواع (سكري وخلاص وعجوة) قرار لاحق
+Figs,Fruit,kg,existing,تين,,hold,
+Peaches,Fruit,kg,existing,خوخ,دراق,hold,خوخ تلتبس مع البرقوق - راجع
+Pears,Fruit,kg,existing,كمثرى,إجاص,hold,راجع
+Plums,Fruit,kg,existing,برقوق,,hold,راجع
+Apricots,Fruit,kg,existing,مشمش,,hold,
+Pineapple,Fruit,piece,existing,أناناس,,hold,
+Avocado,Fruit,piece,existing,أفوكادو,,hold,
+Raisins,Fruit,g,existing,زبيب,,hold,
+Dried apricots,Fruit,g,existing,مشمش مجفف,قمر الدين,hold,
+Whole chicken,Meat & poultry,kg,existing,دجاج كامل,دجاجة,hold,
+Chicken breast,Meat & poultry,kg,existing,صدر دجاج,صدور دجاج,hold,
+Chicken thighs,Meat & poultry,kg,existing,أفخاذ دجاج,أوراك دجاج,hold,أفخاذ أم أوراك - راجع
+Beef,Meat & poultry,kg,existing,لحم بقري,لحم عجل,hold,راجع
+Minced beef,Meat & poultry,kg,existing,لحم مفروم,لحم بقري مفروم,hold,
+Lamb,Meat & poultry,kg,existing,لحم ضأن,لحم غنم;لحم خروف,hold,راجع
+Beef liver,Meat & poultry,kg,existing,كبدة بقري,كبدة,hold,
+Beef sausages,Meat & poultry,g,existing,سجق بقري,نقانق بقري,hold,
+Burger patties,Meat & poultry,piece,existing,برجر,برغر,data,
+Turkey slices,Meat & poultry,g,existing,شرائح ديك رومي,,hold,
