@@ -90,3 +90,50 @@ Canned tuna,Fish & seafood,piece,existing,تونة,تونة معلبة,data,
 Canned sardines,Fish & seafood,piece,existing,سردين معلب,,review,
 Hamour,Fish & seafood,kg,new,هامور,,review,منتج جديد - سمك خليجي
 Kingfish,Fish & seafood,kg,new,كنعد,,review,منتج جديد - سمك خليجي
+Salt,Spices & seasonings,kg,existing,ملح,,known,
+Black pepper,Spices & seasonings,g,existing,فلفل أسود,,data,
+Cumin,Spices & seasonings,g,existing,كمون,,review,
+Coriander seeds,Spices & seasonings,g,existing,كزبرة يابسة,حب الكزبرة,review,لا نضع كزبرة وحدها فهي تلتبس مع الكزبرة الطازجة
+Cinnamon,Spices & seasonings,g,existing,قرفة,,data,
+Turmeric,Spices & seasonings,g,existing,كركم,,review,
+Paprika,Spices & seasonings,g,existing,بابريكا,,data,
+Chili powder,Spices & seasonings,g,existing,فلفل حار مطحون,فلفل أحمر مطحون,review,
+Cardamom,Spices & seasonings,g,existing,هيل,هال;حب الهال,data,
+Cloves,Spices & seasonings,g,existing,قرنفل,,data,
+Bay leaves,Spices & seasonings,g,existing,ورق غار,ورق لورا,data,
+Mixed spices,Spices & seasonings,g,existing,خلطة بهارات,بهارات مشكلة;بزار,data,
+Dried mint,Spices & seasonings,g,existing,نعناع مجفف,نعناع ناشف,review,
+Oregano,Spices & seasonings,g,existing,أوريجانو,,review,
+Thyme,Spices & seasonings,g,existing,زعتر مجفف,,review,زعتر وحدها في الخليج قد تعني خلطة الزعتر
+Sesame seeds,Spices & seasonings,g,existing,سمسم,جلجلان;سمسم أبيض,data,
+Nigella seeds,Spices & seasonings,g,existing,حبة البركة,حبة سوداء;قزحة,data,
+Curry powder,Spices & seasonings,g,existing,كاري,بودرة كاري,data,
+Garlic powder,Spices & seasonings,g,existing,ثوم بودرة,ثوم مطحون,review,
+Vanilla,Spices & seasonings,piece,existing,فانيليا,,hold,
+Stock cubes,Spices & seasonings,piece,existing,مكعبات مرقة,مكعبات مرق,review,
+Saffron,Spices & seasonings,g,new,زعفران,,data,منتج جديد
+Dried lime,Spices & seasonings,g,new,لومي,ليمون أسود;ليمون مجفف;ليمون عماني,review,منتج جديد
+Rose water,Spices & seasonings,ml,new,ماء الورد,,data,منتج جديد
+Zaatar mix,Spices & seasonings,g,new,خلطة زعتر,,review,منتج جديد
+Sumac,Spices & seasonings,g,new,سماق,,data,منتج جديد
+Kabsa spice mix,Spices & seasonings,g,new,بهارات كبسة,خلطة كبسة,data,منتج جديد
+Sugar,Condiments & spreads,kg,existing,سكر,,known,
+Brown sugar,Condiments & spreads,kg,existing,سكر بني,,data,
+Tomato paste,Condiments & spreads,piece,existing,معجون طماطم,,data,لا نضع صلصة وحدها فهي تلتبس مع صلصة الطماطم
+Tomato sauce,Condiments & spreads,piece,existing,صلصة طماطم,,data,
+Ketchup,Condiments & spreads,g,existing,كاتشب,كتشب,data,
+Mayonnaise,Condiments & spreads,g,existing,مايونيز,,data,
+Mustard,Condiments & spreads,g,existing,خردل,,data,
+Vinegar,Condiments & spreads,ml,existing,خل,,known,
+Hot sauce,Condiments & spreads,ml,existing,صلصة حارة,صوص حار,data,
+Soy sauce,Condiments & spreads,ml,existing,صلصة الصويا,صوص الصويا,data,
+Tahini,Condiments & spreads,g,existing,طحينة,طحينية;هردة,data,هردة تحتاج مراجعة
+Black molasses,Condiments & spreads,g,existing,دبس سكر,عسل أسود;مولاس,review,
+Honey,Condiments & spreads,g,existing,عسل,,data,
+Jam,Condiments & spreads,g,existing,مربى,جام,data,
+Chocolate spread,Condiments & spreads,g,existing,شوكولاتة للدهن,شوكولاتة قابلة للدهن,review,
+Peanut butter,Condiments & spreads,g,existing,زبدة فول سوداني,زبدة الفول السوداني,data,
+Halawa,Condiments & spreads,g,existing,حلاوة طحينية,,data,
+Pickles,Condiments & spreads,g,existing,مخلل,طرشي;مخللات,data,طرشي تحتاج مراجعة
+Olives,Condiments & spreads,g,existing,زيتون,,known,
+Date syrup,Condiments & spreads,g,new,دبس تمر,,review,منتج جديد
