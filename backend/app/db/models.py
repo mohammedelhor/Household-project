@@ -313,7 +313,143 @@ class Product(Base):
     shopping_list_items: Mapped[list["ShoppingListItem"]] = relationship(
         back_populates="product",
     )
+class ProductTranslation(Base):
+    """The name a product SHOWS in one language.
 
+    WHY a separate table (and not a column on products)?
+      - A new language is just new ROWS; no schema change, no migration.
+      - `products.name` stays the stable English key everything else
+        (purchase history, predictions, seeds) points to via product_id.
+    One row per (product, language), so a product has one display name
+    per language.
+    """
+
+    __tablename__ = "product_translations"
+
+    __table_args__ = (
+        CheckConstraint(
+            "length(trim(name)) > 0",
+            name="ck_product_translation_name_not_empty",
+        ),
+        CheckConstraint(
+            "length(trim(normalized_name)) > 0",
+            name="ck_product_translation_normalized_not_empty",
+        ),
+        # Only names that are backed by something: data = seen on real
+        # packaging, known = a standard word, verified = a native reviewer
+        # confirmed it. 'review' is never stored.
+        CheckConstraint(
+            "verification IN ('data', 'known', 'verified')",
+            name="ck_product_translation_verification",
+        ),
+        # A language code like 'ar' or 'en' (lower case, 2-3 letters).
+        CheckConstraint(
+            "length(language) BETWEEN 2 AND 3 AND language = lower(language)",
+            name="ck_product_translation_language_code",
+        ),
+        # Two different products must NOT show the same name in one language,
+        # otherwise the user sees two identical rows and cannot tell them apart.
+        UniqueConstraint(
+            "language",
+            "normalized_name",
+            name="uq_product_translation_lang_name",
+        ),
+    )
+
+    product_id: Mapped[int] = mapped_column(
+        ForeignKey("products.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+
+    language: Mapped[str] = mapped_column(
+        String(10),
+        primary_key=True,
+    )
+
+    name: Mapped[str] = mapped_column(
+        String(200),
+        nullable=False,
+    )
+
+    # The search form (Arabic: no diacritics, unified alef/yaa/taa marbuta).
+    normalized_name: Mapped[str] = mapped_column(
+        String(200),
+        nullable=False,
+    )
+
+    verification: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+
+class ProductAlias(Base):
+    """Another word people SEARCH with for a product (never shown as its name).
+
+    Example: product 'Eggplant' -> aliases 'aubergine', 'brinjal'.
+    The key rule: an alias points to exactly ONE product per language
+    (the unique constraint below), so a search word can never be ambiguous.
+    """
+
+    __tablename__ = "product_aliases"
+
+    __table_args__ = (
+        CheckConstraint(
+            "length(trim(alias)) > 0",
+            name="ck_product_alias_not_empty",
+        ),
+        CheckConstraint(
+            "length(trim(normalized_alias)) > 0",
+            name="ck_product_alias_normalized_not_empty",
+        ),
+        CheckConstraint(
+            "length(language) BETWEEN 2 AND 3 AND language = lower(language)",
+            name="ck_product_alias_language_code",
+        ),
+        UniqueConstraint(
+            "language",
+            "normalized_alias",
+            name="uq_product_alias_lang_normalized",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(
+        primary_key=True,
+        autoincrement=True,
+    )
+
+    product_id: Mapped[int] = mapped_column(
+        ForeignKey("products.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+    language: Mapped[str] = mapped_column(
+        String(10),
+        nullable=False,
+    )
+
+    alias: Mapped[str] = mapped_column(
+        String(200),
+        nullable=False,
+    )
+
+    normalized_alias: Mapped[str] = mapped_column(
+        String(200),
+        nullable=False,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
 
 class ShoppingList(Base):
     __tablename__ = "shopping_lists"
