@@ -52,6 +52,28 @@ CHECKS: list[tuple[str, list[str], bool]] = [
     ("can update shopping_list_items", ["UPDATE shopping_list_items SET quantity = quantity WHERE id = -1"], True),
     ("can delete shopping_list_items", ["DELETE FROM shopping_list_items WHERE id = -1"], True),
     ("can update products", ["UPDATE products SET name = name WHERE id = -1"], True),
+        # --- catalog names: the API may READ them, never WRITE them ----------
+    # The names are loaded by the owner script (scripts/load_catalog_names.py).
+    # If the API role could write here, a bug or a hijacked request could rename
+    # products or hijack a search alias. Each write is tried with product_id = -1:
+    # PostgreSQL checks the PRIVILEGE before any constraint, so a refused write
+    # answers 42501 (permission denied) and not "foreign key violation".
+    ("can read product_translations", ["SELECT count(*) FROM product_translations"], True),
+    ("can read product_aliases", ["SELECT count(*) FROM product_aliases"], True),
+    ("cannot INSERT into product_translations",
+     ["INSERT INTO product_translations (product_id, language, name, normalized_name, verification) "
+      "VALUES (-1, 'ar', 'x', 'x', 'data')"], False),
+    ("cannot UPDATE product_translations",
+     ["UPDATE product_translations SET name = name WHERE product_id = -1"], False),
+    ("cannot DELETE from product_translations",
+     ["DELETE FROM product_translations WHERE product_id = -1"], False),
+    ("cannot TRUNCATE product_translations", ["TRUNCATE product_translations"], False),
+    ("cannot INSERT into product_aliases",
+     ["INSERT INTO product_aliases (product_id, language, alias, normalized_alias) "
+      "VALUES (-1, 'ar', 'x', 'x')"], False),
+    ("cannot UPDATE product_aliases", ["UPDATE product_aliases SET alias = alias WHERE id = -1"], False),
+    ("cannot DELETE from product_aliases", ["DELETE FROM product_aliases WHERE id = -1"], False),
+    ("cannot TRUNCATE product_aliases", ["TRUNCATE product_aliases"], False),
     # --- the wall around item_events -------------------------------------
     ("has INSERT on item_events",
      ["DO $$ BEGIN IF NOT has_table_privilege(current_user, 'item_events', 'INSERT') "

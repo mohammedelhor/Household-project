@@ -77,6 +77,10 @@ ENVIRONMENTS = {
 # migration makes it append-only too.
 
 APPEND_ONLY = ["item_events", "household_membership_events", "suggestion_feedback"]
+# Tables the app may only READ. The catalog names are loaded by an owner
+# script (scripts/load_catalog_names.py), never by the running API, so a
+# compromised API cannot rename products.
+READ_ONLY_FOR_APP = ["product_translations", "product_aliases"]
 # Tables the app must not touch at all (migration bookkeeping).
 HIDDEN_FROM_APP = ["alembic_version"]
 
@@ -134,7 +138,12 @@ def apply_roles(cursor, database: str) -> None:
         if table in HIDDEN_FROM_APP:
             continue
         # SELECT + INSERT everywhere; UPDATE and DELETE only on tables that are not append-only.
-        privileges = "SELECT, INSERT" if table in APPEND_ONLY else "SELECT, INSERT, UPDATE, DELETE"
+        if table in APPEND_ONLY:
+            privileges = "SELECT, INSERT"
+        elif table in READ_ONLY_FOR_APP:
+            privileges = "SELECT"
+        else:
+            privileges = "SELECT, INSERT, UPDATE, DELETE"
         cursor.execute(sql.SQL("GRANT {} ON {} TO {}").format(
             sql.SQL(privileges), ident(table), ident(APP_ROLE)))
     # Needed so INSERT can take the next id from its sequence.

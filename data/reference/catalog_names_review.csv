@@ -1,0 +1,296 @@
+﻿english_name,category,default_unit,action,ar_display,ar_aliases,status,notes
+Milk,Dairy & eggs,liter,existing,حليب,,data,
+Long-life milk,Dairy & eggs,liter,existing,حليب طويل الأجل,حليب معقم,review,لا نتائج في Open Food Facts
+Powdered milk,Dairy & eggs,kg,existing,حليب مجفف,حليب بودرة,data,مرادف بودرة غير مؤكد
+Condensed milk,Dairy & eggs,piece,existing,حليب مكثف,,data,
+Yogurt,Dairy & eggs,kg,existing,زبادي,روب,data,روب ظهرت في الكويت فقط
+Greek yogurt,Dairy & eggs,kg,existing,زبادي يوناني,,data,
+Butter,Dairy & eggs,g,existing,زبدة,,data,
+Ghee (samna),Dairy & eggs,kg,existing,سمن,سمن حيواني;سمن بري,hold,
+White cheese (gebna bayda),Dairy & eggs,kg,existing,جبنة بيضاء,جبن أبيض,review,لا نتائج - يُعاد تسميته لاحقاً White cheese
+Rumi cheese,Dairy & eggs,kg,existing,جبنة رومي,,review,لم تُفحص
+Feta cheese,Dairy & eggs,g,existing,جبنة فيتا,,data,
+Cheddar cheese,Dairy & eggs,g,existing,جبنة شيدر,,data,
+Mozzarella cheese,Dairy & eggs,g,existing,جبنة موزاريلا,,data,
+Cream cheese,Dairy & eggs,g,existing,جبنة كريمية,كريم تشيز,review,لا نتائج
+Processed cheese triangles,Dairy & eggs,piece,existing,جبنة مثلثات,,data,
+Cooking cream,Dairy & eggs,ml,existing,كريمة طبخ,,data,
+Heavy cream,Dairy & eggs,ml,existing,كريمة الخفق,,data,
+Eggs,Dairy & eggs,piece,existing,بيض,,known,غير مغطى بالباركود
+Evaporated milk,Dairy & eggs,piece,new,حليب مبخر,,data,
+Laban,Dairy & eggs,liter,new,لبن,عيران,data,مشروب ألبان مخمر وليس الحليب
+Labneh,Dairy & eggs,g,new,لبنة,,data,
+Cheese spread,Dairy & eggs,g,new,جبنة قابلة للدهن,جبن كاسات,review,
+Halloumi,Dairy & eggs,g,new,جبنة حلوم,,data,منتج واحد فقط
+Akkawi cheese,Dairy & eggs,g,new,جبنة عكاوي,,review,لا نتائج
+Clotted cream,Dairy & eggs,g,new,قشطة,قيمر,data,`
+Baladi bread,Bread & bakery,piece,existing,خبز بلدي,عيش بلدي,review,منتج مصري - هل يباع في الخليج؟
+Toast bread,Bread & bakery,piece,existing,خبز توست,توست,data,
+Pita bread,Bread & bakery,piece,existing,خبز عربي,خبز بيتا;خبز مفرود,data,
+Rusks,Bread & bakery,piece,existing,بقسماط,,data,
+Samoli bread,Bread & bakery,piece,new,خبز صامولي,صمون,data,منتج جديد
+Tamees bread,Bread & bakery,piece,new,خبز تميس,,review,منتج جديد
+Rice,Grains & cereals,kg,existing,أرز,رز,data,
+Basmati rice,Grains & cereals,kg,existing,أرز بسمتي,رز بسمتي;بسمتي,data,
+Short-grain rice,Grains & cereals,kg,existing,أرز مصري,أرز حبة قصيرة;رز مصري,review,
+Bulgur,Grains & cereals,kg,existing,برغل,,data,
+Freekeh,Grains & cereals,kg,existing,فريكة,فريك,review,
+Oats,Grains & cereals,g,existing,شوفان,,data,
+Cornflakes,Grains & cereals,g,existing,كورن فليكس,رقائق الذرة;كورنفليكس;كورن فلكس,review,
+Semolina,Grains & cereals,kg,existing,سميد,,review,
+Couscous,Grains & cereals,g,existing,كسكس,كسكسي,review,
+Vermicelli,Grains & cereals,g,existing,شعرية,شعيرية,data,شعرية أكثر ظهورا في البيانات
+Barley,Grains & cereals,kg,existing,شعير,,hold,العينة الوحيدة مشروب شعير
+Popcorn kernels,Grains & cereals,g,existing,فشار,حبوب فشار,data,
+Cereal bars,Grains & cereals,piece,existing,ألواح الحبوب,,review,
+Jareesh,Grains & cereals,kg,new,جريش,,review,منتج جديد
+Spaghetti,Pasta & noodles,g,existing,اسباغيتي,سباغيتي;سباجيتي;اسباكتي,data,
+Penne,Pasta & noodles,g,existing,بيني,,data,
+Macaroni,Pasta & noodles,g,existing,مكرونة,معكرونة,data,مكرونة ظهرت 21 مرة في البيانات
+Lasagna sheets,Pasta & noodles,g,existing,لازانيا,,review,
+Instant noodles,Pasta & noodles,piece,existing,نودلز,نودلز سريعة التحضير,review,
+Red lentils,Legumes,kg,existing,عدس أحمر,عدس مجروش,data,
+Brown lentils,Legumes,kg,existing,عدس بني,عدس أسمر,review,
+Fava beans (dried),Legumes,kg,existing,فول جاف,,review,"لا نضع ""فول"" وحدها: تلتبس مع الفول المعلب"
+Chickpeas (dried),Legumes,kg,existing,حمص حب,حمص جاف,data,الاسم الظاهر على العبوات
+White beans (dried),Legumes,kg,existing,فاصوليا بيضاء,فاصولياء بيضاء,data,
+Black-eyed peas,Legumes,kg,existing,لوبيا,,review,
+Split peas,Legumes,kg,existing,بازلاء مجروشة,بازلاء جافة,review,
+Croissant,Bread & bakery,piece,existing,كروسان,كرواسون;كرواسان,data,
+Bottled water,Beverages,liter,existing,مياه معبأة,ماء;مياه شرب,review,
+Sparkling water,Beverages,liter,existing,مياه فوارة,ماء غازي,review,لا نستعمل مياه غازية فهي تعني المشروبات الغازية في مصر
+Juice,Beverages,liter,existing,عصير,,data,
+Soft drinks,Beverages,liter,existing,مشروبات غازية,,review,
+Black tea,Tea & coffee,g,existing,شاي أسود,شاي أحمر,data,
+Green tea,Tea & coffee,piece,existing,شاي أخضر,,review,
+Herbal tea,Tea & coffee,piece,existing,شاي أعشاب,,review,
+Hibiscus (karkadeh),Tea & coffee,g,existing,كركديه,,review,
+Chamomile,Tea & coffee,piece,existing,بابونج,كاموميل,review,
+Ground coffee,Tea & coffee,g,existing,قهوة مطحونة,,review,
+Turkish coffee,Tea & coffee,g,existing,قهوة تركية,,data,
+Instant coffee,Tea & coffee,g,existing,قهوة سريعة التحضير,قهوة فورية,review,
+Cocoa powder,Tea & coffee,g,existing,كاكاو,بودرة كاكاو,data,
+Coffee creamer,Tea & coffee,piece,existing,مبيض قهوة,كريمر,review,
+Arabic coffee,Tea & coffee,g,new,قهوة عربية,قهوة سعودية;قهوة خليجية,review,منتج جديد
+Sunflower oil,Oils & fats,liter,existing,زيت دوار الشمس,زيت عباد الشمس,review,
+Olive oil,Oils & fats,liter,existing,زيت زيتون,,data,
+Corn oil,Oils & fats,liter,existing,زيت ذرة,,review,
+Vegetable ghee,Oils & fats,kg,existing,سمن نباتي,,review,
+Vegetable oil,Oils & fats,liter,new,زيت نباتي,زيت طبخ,data,منتج جديد
+Canned fava beans,Canned & jarred,piece,existing,فول مدمس معلب,فول معلب,review,
+Canned chickpeas,Canned & jarred,piece,existing,حمص معلب,,review,
+Canned corn,Canned & jarred,piece,existing,ذرة معلبة,,review,
+Canned peas,Canned & jarred,piece,existing,بازلاء معلبة,,review,
+Canned tomatoes,Canned & jarred,piece,existing,طماطم معلبة,,review,
+Canned mushrooms,Canned & jarred,piece,existing,فطر معلب,مشروم معلب,review,
+Tilapia,Fish & seafood,kg,existing,بلطي,,review,
+Fish fillet,Fish & seafood,kg,existing,فيليه سمك,,data,
+Shrimp,Fish & seafood,kg,existing,روبيان,جمبري;ربيان,data,جمبري كلمة مصرية
+Canned tuna,Fish & seafood,piece,existing,تونة,تونة معلبة,data,
+Canned sardines,Fish & seafood,piece,existing,سردين معلب,,review,
+Hamour,Fish & seafood,kg,new,هامور,,review,منتج جديد - سمك خليجي
+Kingfish,Fish & seafood,kg,new,كنعد,,review,منتج جديد - سمك خليجي
+Salt,Spices & seasonings,kg,existing,ملح,,known,
+Black pepper,Spices & seasonings,g,existing,فلفل أسود,,data,
+Cumin,Spices & seasonings,g,existing,كمون,,review,
+Coriander seeds,Spices & seasonings,g,existing,كزبرة يابسة,حب الكزبرة,review,لا نضع كزبرة وحدها فهي تلتبس مع الكزبرة الطازجة
+Cinnamon,Spices & seasonings,g,existing,قرفة,,data,
+Turmeric,Spices & seasonings,g,existing,كركم,,review,
+Paprika,Spices & seasonings,g,existing,بابريكا,,data,
+Chili powder,Spices & seasonings,g,existing,فلفل حار مطحون,فلفل أحمر مطحون,review,
+Cardamom,Spices & seasonings,g,existing,هيل,هال;حب الهال,data,
+Cloves,Spices & seasonings,g,existing,قرنفل,,data,
+Bay leaves,Spices & seasonings,g,existing,ورق غار,ورق لورا,data,
+Mixed spices,Spices & seasonings,g,existing,خلطة بهارات,بهارات مشكلة;بزار,data,
+Dried mint,Spices & seasonings,g,existing,نعناع مجفف,نعناع ناشف,review,
+Oregano,Spices & seasonings,g,existing,أوريجانو,,review,
+Thyme,Spices & seasonings,g,existing,زعتر مجفف,,review,زعتر وحدها في الخليج قد تعني خلطة الزعتر
+Sesame seeds,Spices & seasonings,g,existing,سمسم,جلجلان;سمسم أبيض,data,
+Nigella seeds,Spices & seasonings,g,existing,حبة البركة,حبة سوداء;قزحة,data,
+Curry powder,Spices & seasonings,g,existing,كاري,بودرة كاري,data,
+Garlic powder,Spices & seasonings,g,existing,ثوم بودرة,ثوم مطحون,review,
+Vanilla,Spices & seasonings,piece,existing,فانيليا,,hold,
+Stock cubes,Spices & seasonings,piece,existing,مكعبات مرقة,مكعبات مرق,review,
+Saffron,Spices & seasonings,g,new,زعفران,,data,منتج جديد
+Dried lime,Spices & seasonings,g,new,لومي,ليمون أسود;ليمون مجفف;ليمون عماني,review,منتج جديد
+Rose water,Spices & seasonings,ml,new,ماء الورد,,data,منتج جديد
+Zaatar mix,Spices & seasonings,g,new,خلطة زعتر,,review,منتج جديد
+Sumac,Spices & seasonings,g,new,سماق,,data,منتج جديد
+Kabsa spice mix,Spices & seasonings,g,new,بهارات كبسة,خلطة كبسة,data,منتج جديد
+Sugar,Condiments & spreads,kg,existing,سكر,,known,
+Brown sugar,Condiments & spreads,kg,existing,سكر بني,,data,
+Tomato paste,Condiments & spreads,piece,existing,معجون طماطم,,data,لا نضع صلصة وحدها فهي تلتبس مع صلصة الطماطم
+Tomato sauce,Condiments & spreads,piece,existing,صلصة طماطم,,data,
+Ketchup,Condiments & spreads,g,existing,كاتشب,كتشب,data,
+Mayonnaise,Condiments & spreads,g,existing,مايونيز,,data,
+Mustard,Condiments & spreads,g,existing,خردل,,data,
+Vinegar,Condiments & spreads,ml,existing,خل,,known,
+Hot sauce,Condiments & spreads,ml,existing,صلصة حارة,صوص حار,data,
+Soy sauce,Condiments & spreads,ml,existing,صلصة الصويا,صوص الصويا,data,
+Tahini,Condiments & spreads,g,existing,طحينة,طحينية;هردة,data,هردة تحتاج مراجعة
+Black molasses,Condiments & spreads,g,existing,دبس سكر,عسل أسود;مولاس,review,
+Honey,Condiments & spreads,g,existing,عسل,,data,
+Jam,Condiments & spreads,g,existing,مربى,جام,data,
+Chocolate spread,Condiments & spreads,g,existing,شوكولاتة للدهن,شوكولاتة قابلة للدهن,review,
+Peanut butter,Condiments & spreads,g,existing,زبدة فول سوداني,زبدة الفول السوداني,data,
+Halawa,Condiments & spreads,g,existing,حلاوة طحينية,,data,
+Pickles,Condiments & spreads,g,existing,مخلل,طرشي;مخللات,data,طرشي تحتاج مراجعة
+Olives,Condiments & spreads,g,existing,زيتون,,known,
+Date syrup,Condiments & spreads,g,new,دبس تمر,,review,منتج جديد
+Potato chips,Snacks & sweets,piece,existing,شيبس,رقائق بطاطس,data,
+Chocolate bar,Snacks & sweets,piece,existing,لوح شوكولاتة,,review,لا نضع شوكولاتة وحدها فهي تلتبس بالشوكولاتة للدهن والطبخ
+Biscuits,Snacks & sweets,piece,existing,بسكويت,,data,
+Cake,Snacks & sweets,piece,existing,كيك,,data,
+Wafers,Snacks & sweets,piece,existing,ويفر,,data,
+Mixed nuts,Snacks & sweets,g,existing,مكسرات مشكلة,,data,
+Peanuts,Snacks & sweets,g,existing,فول سوداني,,hold,لا نضع فستق مرادفًا: في الخليج قد يعني الفول السوداني وقد يعني الفستق الحلبي
+Almonds,Snacks & sweets,g,existing,لوز,,data,
+Walnuts,Snacks & sweets,g,existing,عين جمل,,data,
+Cashews,Snacks & sweets,g,existing,كاجو,,data,
+Pistachios,Snacks & sweets,g,existing,فستق حلبي,,review,
+Sunflower seeds,Snacks & sweets,g,existing,بذور عباد الشمس,لب عباد الشمس,review,
+Pumpkin seeds,Snacks & sweets,g,existing,بذور القرع,لب قرع,review,
+Candy,Snacks & sweets,g,existing,حلوى,سكاكر,data,
+Chewing gum,Snacks & sweets,piece,existing,علكة,لبان,data,
+Ice cream,Snacks & sweets,piece,existing,آيس كريم,ايس كريم;مثلجات,hold,
+Maamoul,Snacks & sweets,piece,new,معمول,,data,منتج جديد - ظهر 40 مرة في البيانات
+Frozen vegetables,Frozen,kg,existing,خضار مجمدة,خضروات مجمدة,review,
+Frozen french fries,Frozen,kg,existing,بطاطس مجمدة,بطاطس مقلية مجمدة,review,
+Frozen chicken nuggets,Frozen,g,existing,ناجتس دجاج,ناجتس,data,
+Frozen fish,Frozen,kg,existing,سمك مجمد,,data,
+Frozen molokhia,Frozen,g,existing,ملوخية مجمدة,,review,
+Frozen okra,Frozen,kg,existing,بامية مجمدة,,review,
+Frozen spinach,Frozen,kg,existing,سبانخ مجمدة,,review,
+Samosa pastry,Frozen,g,new,رقائق سمبوسة,عجينة سمبوسة,review,منتج جديد
+Flour,Baking,kg,existing,دقيق,طحين;دقيق أبيض,data,
+Whole wheat flour,Baking,kg,existing,دقيق قمح كامل,طحين قمح كامل;طحين بر,review,
+Baking powder,Baking,g,existing,بيكنج باودر,مسحوق الخبز,review,
+Baking soda,Baking,g,existing,بيكربونات الصوديوم,بيكنج صودا;صودا الخبز,review,
+Yeast,Baking,g,existing,خميرة,خميرة جافة;خميرة فورية,data,
+Cornstarch,Baking,g,existing,نشا الذرة,كورن فلور,review,
+Powdered sugar,Baking,g,existing,سكر ناعم,سكر بودرة,review,
+Vanilla extract,Baking,ml,existing,خلاصة الفانيليا,خلاصة فانيلا,review,
+Cooking chocolate,Baking,g,existing,شوكولاتة للطبخ,شوكولاتة طبخ,review,
+Shredded coconut,Baking,g,existing,جوز هند مبشور,جوز الهند,data,
+Gelatin,Baking,g,existing,جيلاتين,,data,
+Tomatoes,Vegetables,kg,existing,طماطم,طماطة;بندورة,hold,طماطم في السعودية وطماطة في الكويت - راجع
+Cucumbers,Vegetables,kg,existing,خيار,,hold,
+Potatoes,Vegetables,kg,existing,بطاطس,بطاطا,hold,بطاطس في السعودية وبطاطا في الكويت - راجع
+Sweet potatoes,Vegetables,kg,existing,بطاطا حلوة,بطاطس حلوة,hold,
+Onions,Vegetables,kg,existing,بصل,,hold,
+Garlic,Vegetables,g,existing,ثوم,,hold,
+Carrots,Vegetables,kg,existing,جزر,,hold,
+Zucchini,Vegetables,kg,existing,كوسة,كوسا,hold,راجع
+Eggplant,Vegetables,kg,existing,باذنجان,,hold,
+Bell peppers,Vegetables,kg,existing,فلفل رومي,فلفل حلو;فلفل ألوان,hold,راجع
+Green peppers,Vegetables,kg,existing,فلفل أخضر,,hold,
+Hot peppers,Vegetables,g,existing,فلفل حار,,hold,
+Lettuce,Vegetables,piece,existing,خس,,hold,
+Cabbage,Vegetables,piece,existing,كرنب,ملفوف,hold,راجع
+Cauliflower,Vegetables,piece,existing,قرنبيط,قنبيط;قرنابيط,hold,راجع
+Broccoli,Vegetables,piece,existing,بروكلي,,hold,
+Spinach,Vegetables,kg,existing,سبانخ,,hold,
+Molokhia,Vegetables,kg,existing,ملوخية,,hold,منتج مصري - هل يباع؟
+Okra,Vegetables,kg,existing,بامية,باميا,hold,
+Green beans,Vegetables,kg,existing,فاصوليا خضراء,فاصولياء خضراء,hold,
+Green peas,Vegetables,kg,existing,بازلاء خضراء,بسلة,hold,
+Corn on the cob,Vegetables,piece,existing,كوز ذرة,ذرة طازجة,hold,
+Mushrooms,Vegetables,g,existing,فطر,مشروم,hold,
+Parsley,Vegetables,piece,existing,بقدونس,معدنوس,hold,
+Coriander (fresh),Vegetables,piece,existing,كزبرة خضراء,كزبرة طازجة,hold,
+Dill,Vegetables,piece,existing,شبت,,hold,
+Fresh mint,Vegetables,piece,existing,نعناع,نعناع طازج,hold,
+Arugula,Vegetables,piece,existing,جرجير,,hold,
+Leeks,Vegetables,kg,existing,كراث,,hold,
+Pumpkin,Vegetables,kg,existing,قرع,يقطين,hold,راجع
+Beetroot,Vegetables,kg,existing,شمندر,بنجر,hold,راجع
+Radish,Vegetables,piece,existing,فجل,,hold,
+Spring onions,Vegetables,piece,existing,بصل أخضر,,hold,
+Celery,Vegetables,piece,existing,كرفس,,hold,
+Ginger,Vegetables,g,existing,زنجبيل,,hold,
+Lemons,Fruit,kg,existing,ليمون,,hold,
+Bananas,Fruit,kg,existing,موز,,hold,
+Apples,Fruit,kg,existing,تفاح,,hold,
+Oranges,Fruit,kg,existing,برتقال,,hold,
+Mandarins,Fruit,kg,existing,ماندرين,يوسفي,hold,راجع
+Grapes,Fruit,kg,existing,عنب,,hold,
+Strawberries,Fruit,kg,existing,فراولة,,hold,
+Watermelon,Fruit,piece,existing,بطيخ,حبحب,hold,بطيخ أم حبحب - راجع
+Melon,Fruit,piece,existing,شمام,,hold,راجع
+Mango,Fruit,kg,existing,مانجو,مانجا;انبه,hold,
+Guava,Fruit,kg,existing,جوافة,,hold,
+Pomegranate,Fruit,kg,existing,رمان,,hold,
+Dates,Fruit,kg,existing,تمر,,hold,الأنواع (سكري وخلاص وعجوة) قرار لاحق
+Figs,Fruit,kg,existing,تين,,hold,
+Peaches,Fruit,kg,existing,خوخ,دراق,hold,خوخ تلتبس مع البرقوق - راجع
+Pears,Fruit,kg,existing,كمثرى,إجاص,hold,راجع
+Plums,Fruit,kg,existing,برقوق,,hold,راجع
+Apricots,Fruit,kg,existing,مشمش,,hold,
+Pineapple,Fruit,piece,existing,أناناس,,hold,
+Avocado,Fruit,piece,existing,أفوكادو,,hold,
+Raisins,Fruit,g,existing,زبيب,,hold,
+Dried apricots,Fruit,g,existing,مشمش مجفف,قمر الدين,hold,
+Whole chicken,Meat & poultry,kg,existing,دجاج كامل,دجاجة,hold,
+Chicken breast,Meat & poultry,kg,existing,صدر دجاج,صدور دجاج,hold,
+Chicken thighs,Meat & poultry,kg,existing,أفخاذ دجاج,أوراك دجاج,hold,أفخاذ أم أوراك - راجع
+Beef,Meat & poultry,kg,existing,لحم بقري,لحم عجل,hold,راجع
+Minced beef,Meat & poultry,kg,existing,لحم مفروم,لحم بقري مفروم,hold,
+Lamb,Meat & poultry,kg,existing,لحم ضأن,لحم غنم;لحم خروف,hold,راجع
+Beef liver,Meat & poultry,kg,existing,كبدة بقري,كبدة,hold,
+Beef sausages,Meat & poultry,g,existing,سجق بقري,نقانق بقري,hold,
+Burger patties,Meat & poultry,piece,existing,برجر,برغر,data,
+Turkey slices,Meat & poultry,g,existing,شرائح ديك رومي,,hold,
+Dish soap,Cleaning,ml,existing,سائل غسيل الصحون,سائل جلي;صابون صحون,pending,
+Laundry detergent,Cleaning,kg,existing,مسحوق غسيل,منظف غسيل;صابون غسيل,pending,
+Fabric softener,Cleaning,liter,existing,منعم أقمشة,منعم ملابس,pending,
+Bleach,Cleaning,liter,existing,مبيض ملابس,كلور;مبيض,pending,
+All-purpose cleaner,Cleaning,ml,existing,منظف متعدد الاستخدامات,منظف أسطح,pending,
+Glass cleaner,Cleaning,ml,existing,منظف زجاج,ملمع زجاج,pending,
+Floor cleaner,Cleaning,liter,existing,منظف أرضيات,منظف الأرضيات,pending,
+Toilet cleaner,Cleaning,ml,existing,منظف مراحيض,منظف حمام,pending,
+Dishwasher tablets,Cleaning,piece,existing,أقراص غسالة الصحون,أقراص غسالة أطباق,pending,
+Sponges,Cleaning,piece,existing,إسفنج جلي,ليف جلي,pending,راجع
+Rubber gloves,Cleaning,piece,existing,قفازات مطاطية,قفازات تنظيف;جوانتي,pending,
+Air freshener,Cleaning,piece,existing,معطر جو,معطر هواء;مزيل روائح,pending,
+Insect spray,Cleaning,piece,existing,مبيد حشرات,بخاخ حشرات;مبيد حشري,pending,
+Trash bags,Household supplies,piece,existing,أكياس قمامة,أكياس زبالة;أكياس نفايات,pending,راجع
+Aluminum foil,Household supplies,piece,existing,ورق ألمنيوم,ورق فويل;ورق قصدير,pending,راجع
+Cling film,Household supplies,piece,existing,غلاف تغليف الطعام,نايلون تغليف;سلوفان,pending,راجع
+Baking paper,Household supplies,piece,existing,ورق خبز,ورق زبدة;ورق فرن,pending,راجع
+Paper towels,Household supplies,piece,existing,مناديل مطبخ,ورق مطبخ,pending,
+Tissues,Household supplies,piece,existing,مناديل ورقية,,pending,لا نضع مناديل وحدها فهي تلتبس بأنواع أخرى
+Toilet paper,Household supplies,piece,existing,ورق تواليت,ورق حمام;مناديل حمام,pending,
+Napkins,Household supplies,piece,existing,مناديل سفرة,فوط ورقية;مناديل طاولة,pending,
+Disposable cups,Household supplies,piece,existing,أكواب للاستعمال الواحد,أكواب ورقية;أكواب بلاستيك,pending,
+Plastic bags,Household supplies,piece,existing,أكياس بلاستيكية,أكياس نايلون;أكياس تسوق,pending,
+Batteries,Household supplies,piece,existing,بطاريات,بطارية,pending,
+Light bulbs,Household supplies,piece,existing,مصابيح,لمبات;لمبة,pending,
+Matches,Household supplies,piece,existing,كبريت,ثقاب;عيدان ثقاب,pending,
+Shampoo,Personal care,ml,existing,شامبو,,pending,
+Conditioner,Personal care,ml,existing,بلسم شعر,بلسم;كوندشنر,pending,
+Body wash,Personal care,ml,existing,جل استحمام,شاور جل;غسول الجسم;سائل استحمام,pending,
+Soap bar,Personal care,piece,existing,صابون,صابونة,pending,
+Hand wash,Personal care,ml,existing,صابون سائل,سائل غسيل اليدين;غسول اليدين,pending,
+Hand sanitizer,Personal care,ml,existing,معقم يدين,مطهر يدين,pending,
+Toothpaste,Personal care,piece,existing,معجون أسنان,,pending,
+Toothbrush,Personal care,piece,existing,فرشاة أسنان,,pending,
+Mouthwash,Personal care,ml,existing,غسول فم,غسول الفم;ماوث واش,pending,
+Dental floss,Personal care,piece,existing,خيط أسنان,,pending,
+Deodorant,Personal care,piece,existing,مزيل عرق,ديودرنت;مزيل رائحة العرق,pending,
+Razors,Personal care,piece,existing,شفرات حلاقة,ماكينة حلاقة;موس,pending,
+Shaving cream,Personal care,ml,existing,كريم حلاقة,رغوة حلاقة;جل حلاقة,pending,
+Face wash,Personal care,ml,existing,غسول وجه,غسول الوجه;منظف وجه,pending,
+Moisturizer,Personal care,ml,existing,كريم مرطب,مرطب,pending,
+Sunscreen,Personal care,ml,existing,واقي شمس,كريم واقي من الشمس,pending,
+Cotton pads,Personal care,piece,existing,أقراص قطن,قطن للوجه,pending,
+Cotton buds,Personal care,piece,existing,أعواد قطن,عيدان قطن,pending,
+Sanitary pads,Personal care,piece,existing,فوط صحية,فوط نسائية,pending,
+Wet wipes,Personal care,piece,existing,مناديل مبللة,مناديل رطبة,pending,
+Diapers,Baby,piece,existing,حفاضات,حفاظات,pending,راجع
+Baby formula,Baby,g,existing,حليب أطفال,حليب رضع;حليب صناعي,pending,
+Baby wipes,Baby,piece,existing,مناديل مبللة للأطفال,مناديل أطفال,pending,
+Baby food,Baby,piece,existing,طعام أطفال,غذاء أطفال,pending,
+Baby shampoo,Baby,ml,existing,شامبو أطفال,,pending,
+Cat food,Pets,kg,existing,طعام قطط,أكل قطط;غذاء قطط,pending,
+Dog food,Pets,kg,existing,طعام كلاب,أكل كلاب;غذاء كلاب,pending,
+Cat litter,Pets,kg,existing,رمل قطط,رمل القطط,pending,
