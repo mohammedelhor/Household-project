@@ -47,6 +47,14 @@ from backend.app.services.catalog_names import (  # noqa: E402
 
 DEFAULT_FILE = PROJECT_ROOT / "data" / "reference" / "catalog_names_review.csv"
 ENVIRONMENTS = ("dev", "test", "synthetic", "production")
+# The same variables scripts/setup_roles.py uses, so one environment name always
+# means one database. The first variable that is set wins.
+URL_VARIABLES = {
+    "dev": ("OWNER_DATABASE_URL", "DATABASE_URL"),
+    "test": ("TEST_DATABASE_URL",),
+    "synthetic": ("SYNTHETIC_DATABASE_URL",),
+    "production": ("PRODUCTION_URL",),
+}
 
 
 def main() -> int:
