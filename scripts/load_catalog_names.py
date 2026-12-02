@@ -77,9 +77,9 @@ def main() -> int:
 
     # 2. The DATABASE, and proof that it is the one you meant.
     load_dotenv(PROJECT_ROOT / ".env")
-    url = os.getenv("OWNER_DATABASE_URL") or os.getenv("DATABASE_URL")
+    url = next((os.getenv(name) for name in URL_VARIABLES[args.environment] if os.getenv(name)), None)
     if not url:
-        print("STOP: neither OWNER_DATABASE_URL nor DATABASE_URL is set.")
+        print(f"STOP: none of {URL_VARIABLES[args.environment]} is set in .env.")
         return 1
     ok, message = check_environment(url, args.environment)
     print(f"database    : {message}")

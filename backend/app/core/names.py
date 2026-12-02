@@ -55,3 +55,35 @@ def normalize_arabic(text: str) -> str:
             word = word[len(_ARTICLE):]
         words.append(word)
     return " ".join(words)
+
+
+# Any Arabic letter (the basic block plus the extended letters used in Gulf names).
+_ARABIC_LETTER = re.compile("[\u0621-\u064a\u0671-\u06d3]")
+
+
+def has_arabic(text: str) -> bool:
+    """True when the text contains at least one Arabic letter.
+
+    Search uses this to decide whether to look in the Arabic tables at all:
+    a person typing "milk" never needs them.
+    """
+    return bool(_ARABIC_LETTER.search(text))
+
+
+def search_forms(text: str) -> tuple[str, ...]:
+    """The forms of a SEARCH text to look for, most exact first.
+
+    normalize_arabic drops a leading "ال" only from words of 5+ letters, which is
+    right for STORED names. But a person typing "الحل" has not finished the word:
+    the stored key is "حليب", which does not contain "الحل". So a search also
+    tries a LOOSE form with the article removed from every word of 4+ letters.
+    Both forms are searched; the loose one only ever adds matches.
+    """
+    full = normalize_arabic(text)
+    loose = " ".join(
+        word[len(_ARTICLE):] if word.startswith(_ARTICLE) and len(word) > 3 else word
+        for word in full.split()
+    )
+    if not full:
+        return ()
+    return (full,) if loose == full else (full, loose)

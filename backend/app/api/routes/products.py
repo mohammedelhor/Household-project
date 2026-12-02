@@ -8,9 +8,21 @@ from backend.app.api.routes.auth import get_current_user
 from backend.app.db.database import get_db
 from backend.app.db.models import Product, User
 from backend.app.schemas.products import ProductCreate, ProductRead
-from backend.app.services.product_service import create_product, ProductAlreadyExistsError, search_products
+from backend.app.services.product_service import (
+    ProductAlreadyExistsError,
+    create_product,
+    localized_names,
+    search_products,
+)
 
 router = APIRouter()
+
+
+def _with_display_name(product: Product, names: dict[int, str]) -> ProductRead:
+    """The product plus the name to show: the translation, else the English name."""
+    read = ProductRead.model_validate(product)
+    read.display_name = names.get(product.id, product.name)
+    return read
 
 
 @router.post(
@@ -69,11 +81,16 @@ def search_products_endpoint(
     # `limit` is capped and `offset` pages through the rest.
     limit: int = Query(default=20, ge=1, le=50),
     offset: int = Query(default=0, ge=0),
+    # The language of the name to SHOW ("ar"). The text typed in `search` is
+    # independent of it: an Arabic word finds its product even in an English UI.
+    lang: str | None = Query(default=None, min_length=2, max_length=3, pattern="^[A-Za-z]+$"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-) -> list[Product]:
+) -> list[ProductRead]:
     try:
-        return search_products(db, search, limit=limit, offset=offset)
+        products = search_products(db, search, limit=limit, offset=offset)
+        names = localized_names(db, [p.id for p in products], lang.lower() if lang else None)
+        return [_with_display_name(p, names) for p in products]
     except ValueError as exc:
         # The text was only spaces: nothing to search for.
         raise HTTPException(
@@ -87,9 +104,10 @@ def search_products_endpoint(
 )
 def read_product_endpoint(
     product_id: int,
+    lang: str | None = Query(default=None, min_length=2, max_length=3, pattern="^[A-Za-z]+$"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-) -> Product:
+) -> ProductRead:
     product = db.scalar(
         select(Product).where(
             Product.id == product_id,
@@ -103,4 +121,5 @@ def read_product_endpoint(
             detail="Product not found.",
         )
 
-    return product
+    names = localized_names(db, [product.id], lang.lower() if lang else None)
+    return _with_display_name(product, names)

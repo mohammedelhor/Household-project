@@ -2,12 +2,13 @@
 import re
 import unicodedata
 
-from sqlalchemy import select, case
+from sqlalchemy import case, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from backend.app.core.units import normalize_unit
 
-from backend.app.db.models import Product
+from backend.app.core.names import has_arabic, search_forms
+from backend.app.db.models import Product, ProductAlias, ProductTranslation
 
 class ProductAlreadyExistsError(ValueError):
     """A product with the same normalized name already exists.
@@ -119,6 +120,13 @@ def search_products(
     search text goes through the SAME normalization, so the catalog and the
     search always agree on what "the same" means.
 
+    ARABIC: when the text contains Arabic letters, the product is also found
+    through its Arabic display name (product_translations) and through its
+    search aliases (product_aliases, e.g. "عيران" finds Laban). Both tables hold
+    a NORMALIZED form (core/names.py), and the text is normalized the same way,
+    so "الحليب", "حليب" and "حَلِيب" all land on the same product. English
+    search is exactly as before: the Arabic tables are not even touched.
+
     ORDER: names that START with the text come first ("mil" -> "milk" before
     "buttermilk"), then alphabetical, then id so the order is stable and
     paging never skips or repeats a row.
@@ -132,10 +140,33 @@ def search_products(
 
     if search is not None:
         term = normalize_product_name(search)
+        matches = Product.normalized_name.contains(term, autoescape=True)
         starts_with = Product.normalized_name.startswith(term, autoescape=True)
-        statement = statement.where(
-            Product.normalized_name.contains(term, autoescape=True)
-        ).order_by(case((starts_with, 0), else_=1))
+
+        if has_arabic(search):
+            forms = search_forms(search)
+            translated = ProductTranslation.language == "ar"
+            aliased = ProductAlias.language == "ar"
+            by_name = select(ProductTranslation.product_id).where(
+                translated,
+                or_(*(ProductTranslation.normalized_name.contains(f, autoescape=True) for f in forms)),
+            )
+            by_alias = select(ProductAlias.product_id).where(
+                aliased,
+                or_(*(ProductAlias.normalized_alias.contains(f, autoescape=True) for f in forms)),
+            )
+            name_starts = select(ProductTranslation.product_id).where(
+                translated,
+                or_(*(ProductTranslation.normalized_name.startswith(f, autoescape=True) for f in forms)),
+            )
+            alias_starts = select(ProductAlias.product_id).where(
+                aliased,
+                or_(*(ProductAlias.normalized_alias.startswith(f, autoescape=True) for f in forms)),
+            )
+            matches = or_(matches, Product.id.in_(by_name), Product.id.in_(by_alias))
+            starts_with = or_(starts_with, Product.id.in_(name_starts), Product.id.in_(alias_starts))
+
+        statement = statement.where(matches).order_by(case((starts_with, 0), else_=1))
 
     statement = (
         statement.order_by(Product.normalized_name, Product.id)
@@ -143,3 +174,22 @@ def search_products(
         .offset(offset)
     )
     return list(db.scalars(statement).all())
+
+
+def localized_names(db: Session, product_ids: list[int], language: str | None) -> dict[int, str]:
+    """{product_id: display name} in `language`, for the products that have one.
+
+    ONE query for the whole page (not one per product). Products without a
+    translation are simply absent: the caller falls back to the English name,
+    so an untranslated product still shows up instead of disappearing.
+    English is the canonical name, so asking for it needs no query at all.
+    """
+    if not product_ids or not language or language == "en":
+        return {}
+    rows = db.execute(
+        select(ProductTranslation.product_id, ProductTranslation.name).where(
+            ProductTranslation.language == language,
+            ProductTranslation.product_id.in_(product_ids),
+        )
+    ).all()
+    return {product_id: name for product_id, name in rows}
