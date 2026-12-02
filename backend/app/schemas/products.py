@@ -45,7 +45,11 @@ class ProductRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    # The canonical English name: the stable key. Never translated.
     name: str
+    # The name to SHOW, in the language the client asked for (?lang=ar).
+    # None when the endpoint did not look it up; clients use `display_name ?? name`.
+    display_name: str | None = None
     normalized_name: str
     default_unit: str | None
     category: str | None
