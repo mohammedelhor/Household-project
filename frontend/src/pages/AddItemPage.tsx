@@ -9,6 +9,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { UNITS, type Product } from '../api/types'
 import { useAddItem } from '../features/lists/api'
 import { useCreateProduct, useProductSearch } from '../features/products/api'
+import { shownProductName } from '../features/products/names'
 // categoryLabel/unitLabel: "Dairy & eggs" -> "الألبان والبيض", "kg" -> "كغ"
 import { categoryLabel, errorText, unitLabel } from '../i18n/errors'
 import { useLocale } from '../i18n/LocaleProvider'
@@ -110,7 +111,7 @@ export default function AddItemPage() {
                     className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-start"
                   >
                     <span className="flex flex-1 flex-col">
-                      <span className="text-base font-semibold">{p.name}</span>
+                      <span className="text-base font-semibold">{shownProductName(p)}</span>
                       <span className="text-[13px] text-muted">
                         {[
                           p.category && categoryLabel(p.category, t),
@@ -152,7 +153,7 @@ export default function AddItemPage() {
       {chosen !== null && (
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <div className="rounded-2xl border border-line bg-card px-4 py-3">
-            <span className="text-base font-semibold">{chosen.name}</span>
+            <span className="text-base font-semibold">{shownProductName(chosen)}</span>
           </div>
 
           <div className="flex gap-3">

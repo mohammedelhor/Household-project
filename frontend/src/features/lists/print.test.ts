@@ -21,6 +21,25 @@ describe('formatQuantity', () => {
 describe('groupedLines', () => {
   const names = (g: ReturnType<typeof groupedLines>) => g.map((x) => [x.category, x.lines.map((l) => l.name)])
 
+  it('prints the display name and sorts Arabic names as Arabic', () => {
+    const arabic = (id: number, product: string, shown: string): ShoppingListItem => ({
+      ...item(id, product, 'needed', '1', 'kg', 'Dairy'),
+      display_name: shown,
+    })
+    const got = groupedLines(
+      [arabic(1, 'Rice', 'رز'), arabic(2, 'Milk', 'حليب'), arabic(3, 'Eggs', 'بيض')],
+      undefined,
+      'ar',
+    )
+    // English order would be Eggs, Milk, Rice; the shown (Arabic) order is بيض, حليب, رز
+    expect(got[0].lines.map((l) => l.name)).toEqual(['بيض', 'حليب', 'رز'])
+  })
+
+  it('falls back to the stored name when there is no display name', () => {
+    const got = groupedLines([item(1, 'Milk', 'needed', '1', 'l', 'Dairy')], undefined, 'ar')
+    expect(got[0].lines[0].name).toBe('Milk')
+  })
+
   it('keeps only what is still needed', () => {
     const got = groupedLines([item(1, 'Milk', 'needed', '1', 'l', 'Dairy'), item(2, 'Rice', 'purchased', '1', 'kg', 'Pantry')])
     expect(names(got)).toEqual([['Dairy', ['Milk']]])

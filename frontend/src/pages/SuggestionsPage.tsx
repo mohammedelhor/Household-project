@@ -14,6 +14,7 @@ import type { ShoppingListSummary, Suggestion } from '../api/types'
 import ScopeTag from '../components/ScopeTag'
 import SuggestionAction from '../components/SuggestionAction'
 import { useLists } from '../features/lists/api'
+import { shownName } from '../features/products/names'
 import { useSuggestions } from '../features/suggestions/api'
 import { formatDay, staleDaysOf } from '../features/suggestions/home'
 import { hiddenLabel } from '../features/suggestions/feedback'
@@ -38,7 +39,7 @@ function SuggestionCard({
   return (
     <div className="flex items-center gap-3 border-b border-line px-4 py-3.5 last:border-b-0">
       <div className="flex flex-1 flex-col gap-1">
-        <span className="text-base font-semibold">{s.product_name}</span>
+        <span className="text-base font-semibold">{shownName(s)}</span>
         {hasDate && (
           <span className="text-[13px] text-muted">
             {t.suggestion.likelyAround(formatDay(s.expected_date!, locale))}
@@ -114,7 +115,7 @@ function SwitchedOff() {
           >
             <div className="flex flex-1 flex-col gap-0.5">
               <div className="flex items-center gap-2">
-                <span className="text-[15px] font-semibold">{h.product_name}</span>
+                <span className="text-[15px] font-semibold">{shownName(h)}</span>
                 <ScopeTag scope={h.scope_type} />
               </div>
               <span className="text-[13px] text-muted">{hiddenLabel(h, t, locale)}</span>

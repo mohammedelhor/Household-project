@@ -10,6 +10,7 @@
 import { useEffect, useRef } from 'react'
 import type { FeedbackAction, ShoppingListSummary, Suggestion } from '../api/types'
 import { errorText } from '../i18n/errors'
+import { shownName } from '../features/products/names'
 import { useLocale } from '../i18n/LocaleProvider'
 import { useFocusTrap } from '../lib/focusTrap'
 import { feedbackOptions, feedbackRequest } from '../features/suggestions/feedback'
@@ -59,7 +60,7 @@ export default function NotNeededSheet({
       >
         <div className="mb-1.5 h-1 w-10 self-center rounded-full bg-field" aria-hidden="true" />
         <h2 id="not-needed-title" className="text-lg font-bold">
-          {t.feedback.title(suggestion.product_name)}
+          {t.feedback.title(shownName(suggestion))}
         </h2>
         <p className="mb-1 text-[13px] leading-snug text-muted">
           {t.feedback.intro}

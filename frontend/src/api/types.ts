@@ -44,6 +44,8 @@ export interface Suggestion {
   scope_id: number
   product_id: number
   product_name: string
+  /** the name to SHOW, in the language asked for (?lang=); use shownName() */
+  display_name?: string | null
   last_purchase_date: string | null
   typical_gap_days: number | null
   expected_date: string | null
@@ -70,6 +72,7 @@ export interface ShoppingListItem {
   id: number
   list_id: number
   product_name: string
+  display_name?: string | null
   quantity: string
   unit: string
   product_id: number | null
@@ -80,6 +83,8 @@ export interface ShoppingListItem {
 export interface Product {
   id: number
   name: string
+  /** the name to SHOW, in the language asked for (?lang=); use shownProductName() */
+  display_name?: string | null
   normalized_name: string
   default_unit: string | null
   category: string | null
@@ -130,6 +135,7 @@ export interface HiddenSuggestion {
   scope_id: number
   product_id: number
   product_name: string
+  display_name?: string | null
   action: 'snoozed' | 'never'
   snooze_until: string | null
 }

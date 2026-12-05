@@ -5,6 +5,7 @@
  */
 import { Link } from 'react-router-dom'
 import type { ShoppingListSummary, Suggestion } from '../api/types'
+import { shownName } from '../features/products/names'
 import { targetList } from '../features/suggestions/home'
 import { useLocale } from '../i18n/LocaleProvider'
 
@@ -21,7 +22,7 @@ export default function SuggestionAction({ s, lists }: { s: Suggestion; lists: S
   // No list of that kind yet (for example a personal rhythm but no personal
   // list): send the person to the Lists tab, where they can create one.
   // Showing nothing here (as the Suggestions tab used to) leaves them stuck.
-  const to = target ? `/lists/${target.id}/add?q=${encodeURIComponent(s.product_name)}` : '/lists'
+  const to = target ? `/lists/${target.id}/add?q=${encodeURIComponent(shownName(s))}` : '/lists'
   return (
     <Link
       to={to}
