@@ -14,8 +14,11 @@ function tabClass({ isActive }: { isActive: boolean }): string {
 export default function AppShell() {
   const online = useOnline()
   const { t } = useLocale()
+  // One column that grows with the screen: phone width up to 448px, then 672px
+  // (tablet), then 768px (laptop). Text lines stay readable instead of
+  // stretching across a wide monitor.
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col">
+    <div className="mx-auto flex min-h-screen max-w-md flex-col md:max-w-2xl lg:max-w-3xl">
       {/* Shown only while offline. Taps made now are kept and sent when the
           connection returns, so the message says exactly that. */}
       {!online && (
@@ -23,14 +26,17 @@ export default function AppShell() {
           {t.offline}
         </div>
       )}
-      <div className="flex-1 pb-24">
+      <div className="flex-1 pb-24 md:pb-10">
         <Outlet />
       </div>
 
-      {/* fixed to the bottom, same width as the page */}
+      {/* Phone: fixed to the bottom, same width as the page (thumb reach).
+          Tablet/laptop (md+): a normal bar at the TOP (`md:order-first` moves it
+          before the page, `md:static` stops it floating), because a tab bar
+          stuck to the bottom of a big screen is far from everything. */}
       <nav
         aria-label={t.nav.label}
-        className="fixed inset-x-0 bottom-0 mx-auto flex h-19 max-w-md items-center justify-around border-t border-line bg-card px-3 print:hidden"
+        className="fixed inset-x-0 bottom-0 mx-auto flex h-19 max-w-md items-center justify-around border-t border-line bg-card px-3 md:static md:order-first md:h-16 md:max-w-none md:border-t-0 md:border-b print:hidden"
       >
         <NavLink to="/" end className={tabClass}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>

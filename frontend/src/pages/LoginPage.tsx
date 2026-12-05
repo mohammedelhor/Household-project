@@ -4,6 +4,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api/client'
 // a small "English" / "العربية" button: this screen has no Settings tab
 import LanguageLink from '../components/LanguageLink'
+import PasswordInput from '../components/PasswordInput'
 import { useAuth } from '../features/auth/AuthContext'
 import { errorText } from '../i18n/errors'
 import { useLocale } from '../i18n/LocaleProvider'
@@ -86,13 +87,11 @@ export default function LoginPage() {
           <label htmlFor="password" className="text-sm font-medium">
             {t.login.password}
           </label>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete={isLogin ? 'current-password' : 'new-password'}
             required
             minLength={isLogin ? 1 : 12}
-            dir="ltr"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="h-12 rounded-xl border border-field bg-card px-3.5 text-base"

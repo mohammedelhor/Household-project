@@ -7,6 +7,7 @@
  */
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import PasswordInput from '../components/PasswordInput'
 import { useAuth } from '../features/auth/AuthContext'
 import { useChangePassword, useDeleteAccount } from '../features/account/api'
 import { accountErrorMessage, newPasswordProblem } from '../features/account/messages'
@@ -51,18 +52,18 @@ function ChangePasswordForm() {
     <form onSubmit={onSubmit} className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="cur" className="text-sm font-medium">{t.settings.current}</label>
-        <input id="cur" type="password" autoComplete="current-password" required dir="ltr"
+        <PasswordInput id="cur" autoComplete="current-password" required
           value={current} onChange={(e) => setCurrent(e.target.value)} className={inputClass} />
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="new" className="text-sm font-medium">{t.settings.newPassword}</label>
-        <input id="new" type="password" autoComplete="new-password" required dir="ltr"
+        <PasswordInput id="new" autoComplete="new-password" required
           value={next} onChange={(e) => setNext(e.target.value)} className={inputClass} />
         <span className="text-[13px] text-muted">{t.login.min12}</span>
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="again" className="text-sm font-medium">{t.settings.again}</label>
-        <input id="again" type="password" autoComplete="new-password" required dir="ltr"
+        <PasswordInput id="again" autoComplete="new-password" required
           value={again} onChange={(e) => setAgain(e.target.value)} className={inputClass} />
       </div>
 
@@ -117,7 +118,7 @@ function DeleteAccount() {
       </p>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="delpw" className="text-sm font-medium">{t.settings.typePassword}</label>
-        <input id="delpw" type="password" autoComplete="current-password" required dir="ltr"
+        <PasswordInput id="delpw" autoComplete="current-password" required
           value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
       </div>
 

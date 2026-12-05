@@ -258,7 +258,7 @@ export default function ListPage() {
         {!items.isError && (
         <Link
           to={`/lists/${listId}/add`}
-          className="fixed bottom-24 end-5 flex h-14 items-center gap-2 rounded-full bg-brand px-5 text-base font-semibold text-white shadow-lg"
+          className="fixed bottom-24 end-5 md:bottom-8 flex h-14 items-center gap-2 rounded-full bg-brand px-5 text-base font-semibold text-white shadow-lg"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
           {t.list.addItem}

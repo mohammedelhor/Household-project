@@ -56,7 +56,7 @@ export default function NotNeededSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby="not-needed-title"
-        className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md flex-col gap-2.5 rounded-t-[20px] bg-ground px-5 pb-6 pt-3"
+        className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md flex-col gap-2.5 rounded-t-[20px] md:max-w-lg bg-ground px-5 pb-6 pt-3"
       >
         <div className="mb-1.5 h-1 w-10 self-center rounded-full bg-field" aria-hidden="true" />
         <h2 id="not-needed-title" className="text-lg font-bold">
