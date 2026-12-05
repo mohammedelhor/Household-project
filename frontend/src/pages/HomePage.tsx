@@ -20,6 +20,7 @@ import type { ShoppingListSummary, Suggestion } from '../api/types'
 import ScopeTag from '../components/ScopeTag'
 import SuggestionAction from '../components/SuggestionAction'
 import { useAuth } from '../features/auth/AuthContext'
+import { shownName } from '../features/products/names'
 import { useLists } from '../features/lists/api'
 import { useSuggestions } from '../features/suggestions/api'
 import { useDismissFlow } from '../features/suggestions/useDismissFlow'
@@ -52,7 +53,7 @@ function NeededCard({ s, lists, now, staleDays, onDismiss }: { s: Suggestion; li
     <div className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-b-0">
       <div className="flex flex-1 flex-col gap-0.5">
         <div className="flex items-center gap-2">
-          <span className="text-base font-semibold">{s.product_name}</span>
+          <span className="text-base font-semibold">{shownName(s)}</span>
           <ScopeTag scope={s.scope_type} />
         </div>
         <span className="text-[13px] text-muted">{reasonLine(s, now, t, locale)}</span>
@@ -81,7 +82,7 @@ function UpcomingRow({ s, lists }: { s: Suggestion; lists: ShoppingListSummary[]
     <div className="flex items-center gap-3 border-b border-line px-4 py-2.5 last:border-b-0">
       <div className="flex flex-1 flex-col gap-0.5">
         <div className="flex items-center gap-2">
-          <span className="text-[15px] font-semibold">{s.product_name}</span>
+          <span className="text-[15px] font-semibold">{shownName(s)}</span>
           <ScopeTag scope={s.scope_type} />
         </div>
         {s.expected_date !== null && (
@@ -149,7 +150,7 @@ function Learning({ items }: { items: Suggestion[] }) {
         {items.map((s) => (
           <div key={suggestionKey(s)} className="flex flex-col gap-0.5 border-b border-line px-4 py-3 last:border-b-0">
             <div className="flex items-center gap-2">
-              <span className="text-base font-semibold">{s.product_name}</span>
+              <span className="text-base font-semibold">{shownName(s)}</span>
               <ScopeTag scope={s.scope_type} />
             </div>
             <span className="text-[13px] text-muted">

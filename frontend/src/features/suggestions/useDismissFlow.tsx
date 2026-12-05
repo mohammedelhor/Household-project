@@ -15,6 +15,7 @@ import type { FeedbackRequest, ShoppingListSummary, Suggestion } from '../../api
 import NotNeededSheet from '../../components/NotNeededSheet.tsx'
 import Toast from '../../components/Toast.tsx'
 import { useLocale } from '../../i18n/LocaleProvider'
+import { shownName } from '../products/names'
 import { canUndo, confirmation, feedbackRequest } from './feedback'
 import { useAnswerSuggestion } from './feedbackApi'
 
@@ -41,7 +42,7 @@ export function useDismissFlow(lists: ShoppingListSummary[]): {
           onClose={() => setTarget(null)}
           onAnswered={(action) => {
             setToast({
-              message: confirmation(action, target.product_name, t),
+              message: confirmation(action, shownName(target), t),
               undo: canUndo(action) ? feedbackRequest(target, 'resume', lists) : null,
             })
             setTarget(null)

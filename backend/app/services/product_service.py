@@ -127,9 +127,11 @@ def search_products(
     so "الحليب", "حليب" and "حَلِيب" all land on the same product. English
     search is exactly as before: the Arabic tables are not even touched.
 
-    ORDER: names that START with the text come first ("mil" -> "milk" before
-    "buttermilk"), then alphabetical, then id so the order is stable and
-    paging never skips or repeats a row.
+    ORDER: three ranks. An EXACT match first ("حليب" -> the product called
+    exactly that, before "حليب مكثف"), then names that START with the text
+    ("mil" -> "milk" before "buttermilk"), then the rest. Inside a rank:
+    alphabetical, then id, so the order is stable and paging never skips or
+    repeats a row.
 
     `autoescape=True` makes %, _ and \\ in the user's text plain characters,
     not wildcards (otherwise searching "%" would list the whole catalog).
@@ -142,6 +144,7 @@ def search_products(
         term = normalize_product_name(search)
         matches = Product.normalized_name.contains(term, autoescape=True)
         starts_with = Product.normalized_name.startswith(term, autoescape=True)
+        exact = Product.normalized_name == term
 
         if has_arabic(search):
             forms = search_forms(search)
@@ -163,10 +166,19 @@ def search_products(
                 aliased,
                 or_(*(ProductAlias.normalized_alias.startswith(f, autoescape=True) for f in forms)),
             )
+            name_is = select(ProductTranslation.product_id).where(
+                translated, ProductTranslation.normalized_name.in_(forms)
+            )
+            alias_is = select(ProductAlias.product_id).where(
+                aliased, ProductAlias.normalized_alias.in_(forms)
+            )
             matches = or_(matches, Product.id.in_(by_name), Product.id.in_(by_alias))
             starts_with = or_(starts_with, Product.id.in_(name_starts), Product.id.in_(alias_starts))
+            exact = or_(exact, Product.id.in_(name_is), Product.id.in_(alias_is))
 
-        statement = statement.where(matches).order_by(case((starts_with, 0), else_=1))
+        statement = statement.where(matches).order_by(
+            case((exact, 0), (starts_with, 1), else_=2)
+        )
 
     statement = (
         statement.order_by(Product.normalized_name, Product.id)
@@ -193,3 +205,24 @@ def localized_names(db: Session, product_ids: list[int], language: str | None) -
         )
     ).all()
     return {product_id: name for product_id, name in rows}
+
+
+def with_display_names(db: Session, reads: list, language: str | None) -> list:
+    """Fill `display_name` on response objects that carry a product.
+
+    `reads` are the pydantic objects an endpoint is about to return (list items,
+    suggestions...). Each has `product_id` (None for free-text items) and
+    `product_name`. The name to show is the translation in `language`; when
+    there is none (a free-text item, an untranslated product, English) it is
+    `product_name`, so the screen always has something to show.
+
+    ONE query for the whole response. `product_name` itself is never touched:
+    on a list item it is the name as it was WHEN THE ITEM WAS ADDED, and the
+    client still needs it as the stable fallback.
+    """
+    names = localized_names(
+        db, [r.product_id for r in reads if r.product_id is not None], language
+    )
+    for read in reads:
+        read.display_name = names.get(read.product_id, read.product_name)
+    return reads

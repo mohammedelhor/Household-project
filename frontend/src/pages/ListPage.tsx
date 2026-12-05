@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import type { ShoppingListItem } from '../api/types'
 import { withoutPending } from '../features/lists/pendingDelete'
+import { shownName } from '../features/products/names'
 import PrintSheet from '../components/PrintSheet'
 import Toast from '../components/Toast'
 import {
@@ -34,7 +35,7 @@ function ItemRow({
       <button
         type="button"
         onClick={onToggle}
-        aria-label={bought ? t.list.markNeeded(item.product_name) : t.list.markBought(item.product_name)}
+        aria-label={bought ? t.list.markNeeded(shownName(item)) : t.list.markBought(shownName(item))}
         className="flex h-11 w-11 items-center justify-center"
       >
         {bought ? (
@@ -47,7 +48,7 @@ function ItemRow({
       </button>
       <div className="flex flex-1 flex-col">
         <span className={`text-base font-medium ${bought ? 'text-muted line-through' : ''}`}>
-          {item.product_name}
+          {shownName(item)}
         </span>
         <span className="text-[13px] text-muted">
           {formatQuantity(item.quantity)} {unitLabel(item.unit, t)}
@@ -56,7 +57,7 @@ function ItemRow({
       <button
         type="button"
         onClick={onDelete}
-        aria-label={t.list.remove(item.product_name)}
+        aria-label={t.list.remove(shownName(item))}
         className="flex h-11 w-11 items-center justify-center text-muted"
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -128,7 +129,7 @@ export default function ListPage() {
   function startDelete(item: ShoppingListItem) {
     flushPendingDelete() // a second delete sends the first one for real
     setJustBought(null) // one message at a time
-    setPendingDelete({ itemId: item.id, name: item.product_name })
+    setPendingDelete({ itemId: item.id, name: shownName(item) })
   }
 
   const actionError = setStatus.error ?? remove.error
@@ -219,7 +220,7 @@ export default function ListPage() {
                     flushPendingDelete()
                     // The list already moved (optimistic), so offer Undo at once;
                     // if the server refuses, the list is restored and the message goes.
-                    setJustBought({ itemId: item.id, name: item.product_name })
+                    setJustBought({ itemId: item.id, name: shownName(item) })
                     setStatus.mutate(
                       { itemId: item.id, status: 'purchased' },
                       { onError: () => setJustBought(null) },

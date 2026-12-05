@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from backend.app.api.lang import Lang, clean_lang
 from backend.app.api.routes.auth import get_current_user
 from backend.app.core.config import settings
 from backend.app.db.database import get_db
@@ -14,6 +15,7 @@ from backend.app.schemas.suggestions import (
     HiddenSuggestionRead,
     SuggestionsRead,
 )
+from backend.app.services.product_service import with_display_names
 from backend.app.services.shopping_lists import ProductNotFoundError, ShoppingListNotFoundError
 from backend.app.services.suggestion_feedback import (
     ListRequiredError,
@@ -38,13 +40,14 @@ def get_now() -> datetime:
 
 @router.get("/suggestions", response_model=SuggestionsRead)
 def read_suggestions(
+    lang: Lang = None,
     now: datetime = Depends(get_now),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> SuggestionsRead:
     scopes = user_scopes(db, current_user.id)
     try:
-        return load_suggestions(
+        result = load_suggestions(
             settings.suggestions_path,
             today=now.date(),            # UTC date, like every date in the data layer
             now=now,
@@ -54,6 +57,9 @@ def read_suggestions(
             # What the person answered ("not now", "never"...) applies at once.
             feedback=feedback_states(latest_feedback(db, scopes)),
         )
+        # The published file carries the English name; the screen asks for its language.
+        with_display_names(db, result.suggestions, clean_lang(lang))
+        return result
     except SuggestionsUnavailableError:
         # No paths or parser details in the response: they are for the logs,
         # not for a client.
@@ -105,6 +111,7 @@ def answer_suggestion(
 
 @router.get("/suggestions/hidden", response_model=list[HiddenSuggestionRead])
 def read_hidden_suggestions(
+    lang: Lang = None,
     now: datetime = Depends(get_now),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -131,4 +138,4 @@ def read_hidden_suggestions(
             product_name=names.get(product_id, ""), action=row.action, snooze_until=row.snooze_until,
         ))
     hidden.sort(key=lambda h: (h.product_name, h.scope_type, h.scope_id))
-    return hidden
+    return with_display_names(db, hidden, clean_lang(lang))

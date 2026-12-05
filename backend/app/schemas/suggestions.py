@@ -17,6 +17,7 @@ class SuggestionRead(BaseModel):
     scope_id: int
     product_id: int
     product_name: str
+    display_name: str | None = None  # the name to SHOW (?lang=ar); falls back to product_name
     last_purchase_date: date | None
     typical_gap_days: int | None
     expected_date: date | None
@@ -69,5 +70,6 @@ class HiddenSuggestionRead(BaseModel):
     scope_id: int
     product_id: int
     product_name: str
+    display_name: str | None = None  # the name to SHOW (?lang=ar); falls back to product_name
     action: Literal["snoozed", "never"]
     snooze_until: datetime | None

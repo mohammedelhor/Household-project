@@ -1,6 +1,8 @@
 /** Server calls for "Not needed", as React Query hooks. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../api/client'
+import { withLang } from '../../api/lang'
+import { useLocale } from '../../i18n/LocaleProvider'
 import type { FeedbackRequest, HiddenSuggestion } from '../../api/types'
 import { listsKey } from '../lists/api'
 
@@ -8,9 +10,10 @@ export const hiddenKey = ['hidden-suggestions'] as const
 
 /** What the person switched off (so the screen can offer "Turn back on"). */
 export function useHiddenSuggestions() {
+  const { locale } = useLocale()
   return useQuery({
-    queryKey: hiddenKey,
-    queryFn: () => api.get<HiddenSuggestion[]>('/api/v1/suggestions/hidden'),
+    queryKey: [...hiddenKey, locale],
+    queryFn: () => api.get<HiddenSuggestion[]>(withLang('/api/v1/suggestions/hidden', locale)),
     retry: false,
   })
 }

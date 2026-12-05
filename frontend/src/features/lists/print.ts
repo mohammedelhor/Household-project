@@ -7,6 +7,7 @@
  * marked purchased are left out: they are not needed at the market.
  */
 import type { ShoppingListItem } from '../../api/types'
+import { shownName } from '../products/names'
 import { categoryLabel, unitLabel } from '../../i18n/errors'
 import { intlLocale, type Locale } from '../../i18n/locale'
 import { MESSAGES, type Messages } from '../../i18n/messages'
@@ -33,8 +34,10 @@ export interface PrintGroup {
 /** Items with no category (free-text) go here, at the end of the list. */
 export const OTHER_CATEGORY = 'Other'
 
-function byName(a: PrintLine, b: PrintLine): number {
-  return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+/** A-Z in the language of the names being shown (Arabic names sort as Arabic). */
+function byName(tag: string) {
+  return (a: PrintLine, b: PrintLine): number =>
+    a.name.localeCompare(b.name, tag, { sensitivity: 'base' })
 }
 
 
@@ -57,7 +60,7 @@ export function groupedLines(
     const key = item.category?.trim() || OTHER_CATEGORY
     const line: PrintLine = {
       id: item.id,
-      name: item.product_name,
+      name: shownName(item),
       amount: `${formatQuantity(item.quantity)} ${unitLabel(item.unit, t)}`,
     }
     groups.set(key, [...(groups.get(key) ?? []), line])
@@ -69,7 +72,7 @@ export function groupedLines(
     .map(([key, lines]) => ({
       key,
       category: key === OTHER_CATEGORY ? t.categories.other : categoryLabel(key, t),
-      lines: [...lines].sort(byName),
+      lines: [...lines].sort(byName(tag)),
     }))
     .sort((a, b) => {
       if (a.key === OTHER_CATEGORY) return 1
