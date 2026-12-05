@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session, selectinload
 from pydantic import BaseModel
 from typing import Literal
 
+from backend.app.api.lang import Lang, clean_lang
 from backend.app.api.routes.auth import get_current_user
 from backend.app.db.database import get_db
 from backend.app.db.models import (
@@ -21,6 +22,7 @@ from backend.app.schemas.shopping import (
     ShoppingListItemCreate,
     ShoppingListItemRead,
 )
+from backend.app.services.product_service import with_display_names
 from backend.app.services.shopping_lists import (
     ProductNotFoundError,
     ShoppingListAlreadyExistsError,
@@ -294,9 +296,10 @@ def read_shopping_list(
 )
 def read_shopping_list_items(
     list_id: int,
+    lang: Lang = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-) -> list[ShoppingListItem]:
+) -> list[ShoppingListItemRead]:
     shopping_list = _accessible_list(
         db, list_id, current_user.id
     )
@@ -304,15 +307,17 @@ def read_shopping_list_items(
     if shopping_list is None:
         raise _not_found()
 
-    return list(
-        db.scalars(
-            select(ShoppingListItem)
-            .options(selectinload(ShoppingListItem.product))
-            .where(
-                ShoppingListItem.list_id == list_id,
-                ShoppingListItem.archived_at.is_(None),
-            )
-        ).all()
+    items = db.scalars(
+        select(ShoppingListItem)
+        .options(selectinload(ShoppingListItem.product))
+        .where(
+            ShoppingListItem.list_id == list_id,
+            ShoppingListItem.archived_at.is_(None),
+        )
+    ).all()
+    # One extra query for the whole list (not one per item).
+    return with_display_names(
+        db, [ShoppingListItemRead.model_validate(i) for i in items], clean_lang(lang)
     )
 
 
@@ -325,9 +330,10 @@ def read_shopping_list_items(
 def create_shopping_list_item(
     list_id: int,
     data: ShoppingListItemCreate,
+    lang: Lang = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-) -> ShoppingListItem:
+) -> ShoppingListItemRead:
     if _accessible_list(db, list_id, current_user.id) is None:
         raise _not_found()
 
@@ -343,7 +349,9 @@ def create_shopping_list_item(
             status=data.status,
         )
         _commit_or_conflict(db)
-        return item
+        return with_display_names(
+            db, [ShoppingListItemRead.model_validate(item)], clean_lang(lang)
+        )[0]
 
     except ShoppingListNotFoundError:
         db.rollback()
@@ -379,9 +387,10 @@ def create_shopping_list_item(
 def change_item_status(
     item_id: int,
     data: ShoppingListItemStatusUpdate,
+    lang: Lang = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-) -> ShoppingListItem:
+) -> ShoppingListItemRead:
     if _accessible_item(db, item_id, current_user.id) is None:
         raise _not_found()
 
@@ -393,7 +402,9 @@ def change_item_status(
             actor_user_id=current_user.id,
         )
         _commit_or_conflict(db)
-        return item
+        return with_display_names(
+            db, [ShoppingListItemRead.model_validate(item)], clean_lang(lang)
+        )[0]
     except IntegrityError:
         db.rollback()
         raise HTTPException(

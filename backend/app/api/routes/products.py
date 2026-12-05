@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from backend.app.api.lang import Lang, clean_lang
 from backend.app.api.routes.auth import get_current_user
 from backend.app.db.database import get_db
 from backend.app.db.models import Product, User
@@ -83,13 +84,13 @@ def search_products_endpoint(
     offset: int = Query(default=0, ge=0),
     # The language of the name to SHOW ("ar"). The text typed in `search` is
     # independent of it: an Arabic word finds its product even in an English UI.
-    lang: str | None = Query(default=None, min_length=2, max_length=3, pattern="^[A-Za-z]+$"),
+    lang: Lang = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[ProductRead]:
     try:
         products = search_products(db, search, limit=limit, offset=offset)
-        names = localized_names(db, [p.id for p in products], lang.lower() if lang else None)
+        names = localized_names(db, [p.id for p in products], clean_lang(lang))
         return [_with_display_name(p, names) for p in products]
     except ValueError as exc:
         # The text was only spaces: nothing to search for.
@@ -104,7 +105,7 @@ def search_products_endpoint(
 )
 def read_product_endpoint(
     product_id: int,
-    lang: str | None = Query(default=None, min_length=2, max_length=3, pattern="^[A-Za-z]+$"),
+    lang: Lang = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ProductRead:
@@ -121,5 +122,5 @@ def read_product_endpoint(
             detail="Product not found.",
         )
 
-    names = localized_names(db, [product.id], lang.lower() if lang else None)
+    names = localized_names(db, [product.id], clean_lang(lang))
     return _with_display_name(product, names)

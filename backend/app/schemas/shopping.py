@@ -94,6 +94,9 @@ class ShoppingListItemRead(BaseModel):
     id: int
     list_id: int
     product_name: str
+    # The name to SHOW, in the language the client asked for (?lang=ar).
+    # `product_name` stays what it was when the item was added.
+    display_name: str | None = None
     quantity: Decimal
     unit: str
     product_id: int | None

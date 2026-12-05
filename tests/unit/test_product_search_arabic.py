@@ -117,7 +117,38 @@ def test_names_that_start_with_the_text_come_first(api_env):
     _product(db, "Milk", "حليب")
     _product(db, "Chocolate milk", "شوكولاتة بحليب")
 
-    assert _names(_search(client, "حليب"))[:2] == ["Condensed milk", "Milk"]
+    # exact ("حليب") first, then the one that STARTS with it, then the one that only contains it
+    assert _names(_search(client, "حليب")) == ["Milk", "Condensed milk", "Chocolate milk"]
+
+
+def test_exact_match_comes_before_longer_names_that_start_the_same(api_env):
+    client, db, active_user = api_env
+    _login(db, active_user)
+    # English names chosen so the ALPHABETICAL order would put "Condensed milk" first.
+    _product(db, "Condensed milk", "حليب مكثف")
+    _product(db, "Milk", "حليب")
+    _product(db, "Evaporated milk", "حليب مبخر")
+
+    assert _names(_search(client, "حليب"))[0] == "Milk"
+    assert _names(_search(client, "الحليب"))[0] == "Milk"   # same word with the article
+
+
+def test_exact_alias_comes_first(api_env):
+    client, db, active_user = api_env
+    _login(db, active_user)
+    _product(db, "Laban", "لبن", aliases=("عيران",))
+    _product(db, "Ayran drink", "عيران بالنعناع")
+
+    assert _names(_search(client, "عيران"))[0] == "Laban"
+
+
+def test_exact_english_name_comes_first(api_env):
+    client, db, active_user = api_env
+    _login(db, active_user)
+    _product(db, "Milk powder")
+    _product(db, "Milk")
+
+    assert _names(_search(client, "milk"))[0] == "Milk"
 
 
 def test_english_search_is_unchanged_and_ignores_the_arabic_tables(api_env):
